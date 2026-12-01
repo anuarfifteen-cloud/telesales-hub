@@ -9,7 +9,6 @@ import {
   mobiQuotaFor,
 } from "@/lib/workspaceTemplates";
 import WorkspaceField from "./WorkspaceField";
-import WorkspacePills from "./WorkspacePills";
 import DateDotInput from "./DateDotInput";
 import { CARD, INPUT } from "./workspaceStyles";
 
@@ -132,19 +131,31 @@ export default function MobiRecontractFields({ fields, set }) {
         <p className={CARD_TITLE}>Billing &amp; Contract Status</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <WorkspaceField label="Billing Status">
-            <WorkspacePills
-              options={MOBI_BILLING_STATUSES}
+            <select
               value={fields.mobiBillingStatus}
-              onChange={(key) => pick("mobiBillingStatus", key)}
-            />
+              onChange={set("mobiBillingStatus")}
+              className={INPUT}
+            >
+              {MOBI_BILLING_STATUSES.map(({ key, label }) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </WorkspaceField>
 
           <WorkspaceField label="Contract Status">
-            <WorkspacePills
-              options={MOBI_CONTRACT_STATUSES}
+            <select
               value={fields.mobiContractStatus}
-              onChange={(key) => pick("mobiContractStatus", key)}
-            />
+              onChange={set("mobiContractStatus")}
+              className={INPUT}
+            >
+              {MOBI_CONTRACT_STATUSES.map(({ key, label }) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </WorkspaceField>
 
           {fields.mobiBillingStatus === "current" && (
