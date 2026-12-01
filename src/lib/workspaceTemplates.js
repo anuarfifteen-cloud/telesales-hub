@@ -276,11 +276,12 @@ export function mobiQuotaFor(plan, contract) {
 }
 
 /** The current plan's own contract state, chosen separately from the upgrade. */
-export const MOBI_CURRENT_CONTRACTS = ["Non-Contract", "24M Contract"];
+export const MOBI_CURRENT_CONTRACTS = ["Non-Contract", "More Data", "Payless"];
 
-/** Contract type a current-plan state reads its quota from. */
+/** Contract type a current-plan state reads its quota from: More Data uses the
+ *  contract quotas, while Payless and Non-Contract share the non-contract set. */
 function mobiQuotaKey(contract) {
-  return contract === MOBI_CURRENT_CONTRACTS[1] ? "More Data" : "Payless";
+  return contract === "More Data" ? "More Data" : "Payless";
 }
 
 /** The quota options offered for the current plan's own contract state. */
@@ -304,6 +305,9 @@ export function mobiDepositDifference(currentPlan, upgradePlan) {
   const difference = mobiTierOf(upgradePlan) - mobiTierOf(currentPlan);
   return difference > 0 ? difference : 0;
 }
+
+/** Flat fee acknowledged when the target plan is a lower tier than the current one. */
+export const MOBI_DOWNGRADE_FEE = 10;
 
 /** Infinity recontract plans, contracts and speeds. Infinity has no Payless tier. */
 export const INFINITY_PLANS = [
@@ -543,16 +547,22 @@ export function buildBcaeNote(category, fields) {
   const dataQuota = fill(fields.mobiDataQuota, "[Data Quota]");
   const effectiveDate = fill(formatDotDate(fields.mobiEffectiveDate), "[Effective Date]");
 
-  // A higher upgrade tier carries an extra deposit; equal or lower tiers do not.
+  // A higher target tier is an upgrade carrying an extra deposit, a lower one is a
+  // downgrade carrying the flat fee, and the same tier is a plain recontract.
+  const isDowngrade = mobiTierOf(fields.mobiUpgradePlan) < mobiTierOf(fields.mobiCurrentPlan);
   const deposit = mobiDepositDifference(fields.mobiCurrentPlan, fields.mobiUpgradePlan);
   const depositLine = deposit
     ? ` Sub acknowledges there will be a $${deposit} additional deposit reflected on the next bill.`
     : "";
+  const change = isDowngrade ? "downgrade" : "upgrade";
+  const remarks = isDowngrade
+    ? `Remarks : Sub called from 16888 and request to downgrade the plan, thank you. Sub acknowledges there will be a $${MOBI_DOWNGRADE_FEE} downgrade fee reflected on the next bills.`
+    : `Remarks : Sub called from 16888 and request to upgrade the plan, thank you.${depositLine}`;
 
   return [
     `BCAE REF: ${ref}`,
     "",
-    `Sub requests to upgrade the mobi plan to ${upgradePlan} ${contractType} - ${dataQuota}GB, Recontract 24 months.`,
+    `Sub requests to ${change} the mobi plan to ${upgradePlan} ${contractType} - ${dataQuota}GB, Recontract 24 months.`,
     "- no outstanding bills.",
     "- not under contract.",
     "",
@@ -568,6 +578,6 @@ export function buildBcaeNote(category, fields) {
     "",
     "Kindly help to upgrade the plan, thank you.",
     "",
-    `Remarks : Sub called from 16888 and request to upgrade the plan, thank you.${depositLine}`,
+    remarks,
   ].join("\n");
 }
