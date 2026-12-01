@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Gem, RefreshCw, ShieldQuestion } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
-import { adminResolveClaim, monthLabel } from "@/lib/derbyMonth";
+import { adminResolveClaim, monthLabel, rewardLabel } from "@/lib/derbyMonth";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,12 +15,12 @@ import {
 } from "@/components/ui/alert-dialog";
 
 const ACTIONS = {
-  mark_credited: "Mark credited (Diamond reached the balance)",
-  authorize_retry: "Authorise a retry (Diamond was not credited)",
+  mark_credited: "Mark credited (reward reached the balance)",
+  authorize_retry: "Authorise a retry (reward was not credited)",
 };
 
 /**
- * Monthly Derby Diamond claims that could not be confirmed.
+ * Monthly Derby Top 3 reward claims that could not be confirmed.
  *
  * A claim is frozen the moment its wallet write is ambiguous, so it can never
  * pay twice. Only an admin can close it — after checking the player's balance.
@@ -70,10 +70,10 @@ export default function AdminDerbyClaims() {
       <div className="rounded-2xl border border-border bg-white p-4" style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.06)" }}>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-slate-900">💎 Derby Diamond Claims</h3>
+            <h3 className="text-base font-bold text-slate-900">💎 Derby Monthly Reward Claims</h3>
             <p className="mt-0.5 text-sm text-slate-500">
-              Monthly champion claims whose Diamond credit could not be confirmed. Check the player&apos;s
-              balance before resolving — nothing is paid from here.
+              Top 3 monthly reward claims (3 Diamonds / 500 Chips / 100 Chips) whose credit could not be
+              confirmed. Check the player&apos;s balance before resolving — nothing is paid from here.
             </p>
           </div>
           <button
@@ -110,7 +110,9 @@ export default function AdminDerbyClaims() {
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-900">{claim.user_name || claim.user_id}</p>
               <p className="text-[11px] font-semibold text-slate-600">
-                {monthLabel(claim.month_key)} · {Number(claim.points) || 0} pts · started{" "}
+                {monthLabel(claim.month_key)} · {claim.rank ? `Rank ${claim.rank} · ` : ""}
+                <span className="font-black text-slate-900">{rewardLabel(claim)}</span> ·{" "}
+                {Number(claim.points) || 0} pts · started{" "}
                 {claim.claim_started_at ? new Date(claim.claim_started_at).toLocaleString("en-GB", { timeZone: "Asia/Brunei" }) : "—"}
               </p>
             </div>
@@ -151,8 +153,8 @@ export default function AdminDerbyClaims() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {pending?.action === "mark_credited"
-                ? "This closes the claim as paid. Only continue if you have confirmed the Diamond is already on their balance."
-                : "This unlocks the claim so the player can press Claim again. Only continue if you have confirmed the Diamond was NOT added."}
+                ? `This closes the claim as paid. Only continue if you have confirmed ${rewardLabel(pending?.claim)} is already on their balance.`
+                : `This unlocks the claim so the player can press Claim again. Only continue if you have confirmed ${rewardLabel(pending?.claim)} was NOT added.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

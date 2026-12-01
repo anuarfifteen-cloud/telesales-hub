@@ -19,14 +19,21 @@
       "items": {
         "type": "object"
       },
-      "description": "Final standings frozen at reconciliation, each { rank, user_id, user_name, points }."
+      "description": "Final standings frozen at reconciliation, each { rank, user_id, user_name, points }. Ranks use standard competition ranking, so tied players share a rank (1, 1, 3)."
+    },
+    "awards": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "The month's payable Top 3 rewards, each { rank, user_id, user_name, points, reward_type, reward_amount }. reward_type is 'diamond' or 'chips'. 1st = 3 Diamonds, 2nd = 500 Chips, 3rd = 100 Chips; every player tied on a paid rank appears with that rank's reward, and players on 0 points never appear. Frozen here so a claim can never be recalculated differently."
     },
     "champions": {
       "type": "array",
       "items": {
         "type": "object"
       },
-      "description": "Everyone who finished on the highest positive score, each { user_id, user_name, points }. Ties list every tied player; each of them may claim one Diamond."
+      "description": "Everyone who finished on the highest positive score, each { user_id, user_name, points }. Kept for older readers; the payable amounts live in awards."
     },
     "champion_id": {
       "type": "string",

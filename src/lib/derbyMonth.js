@@ -1,6 +1,7 @@
 import { base44 } from "@/api/base44Client";
 import { bruneiToday } from "@/lib/bruneiDay";
 import { placeOf } from "@/lib/derbyFinish";
+import { logChipMovement } from "@/lib/chipLog";
 
 /**
  * Daily Derby monthly standings and the champion's Diamond.
@@ -138,9 +139,20 @@ export function buildStandings(bets = [], races = []) {
     byUser.set(bet.user_id, row);
   }
 
-  return [...byUser.values()]
-    .sort((a, b) => b.points - a.points || a.user_name.localeCompare(b.user_name))
-    .map((row, i) => ({ ...row, rank: i + 1 }));
+  const sorted = [...byUser.values()].sort(
+    (a, b) => b.points - a.points || a.user_name.localeCompare(b.user_name)
+  );
+
+  // Standard competition ranking: equal points share a rank and the next score
+  // takes the next position after the whole tie group (1, 1, 3).
+  let lastPoints = null;
+  let lastRank = 0;
+  return sorted.map((row, i) => {
+    const rank = row.points === lastPoints ? lastRank : i + 1;
+    lastPoints = row.points;
+    lastRank = rank;
+    return { ...row, rank };
+  });
 }
 
 /** Everyone on the highest positive score — all of them share the title. */
@@ -150,11 +162,100 @@ export function championsOf(standings = []) {
   return standings.filter((row) => row.points === top);
 }
 
+/* ── Top 3 rewards ─────────────────────────────────────────────────────── */
+
+/** What each paid rank earns. Rank 1 pays Diamonds, 2 and 3 pay Chips. */
+export const TOP_REWARDS = {
+  1: { reward_type: "diamond", reward_amount: 3 },
+  2: { reward_type: "chips", reward_amount: 500 },
+  3: { reward_type: "chips", reward_amount: 100 },
+};
+
+/**
+ * The payable awards for a month, derived from points alone.
+ *
+ * Ranks are recomputed with standard competition ranking rather than read from
+ * a stored rank, so an archive written under the older rule still resolves to
+ * the same Top 3. Everyone tied on a paid rank gets that rank's reward, and a
+ * player on 0 points is never paid.
+ */
+export function topAwardsOf(rows = []) {
+  const sorted = [...(rows || [])].sort(
+    (a, b) =>
+      (Number(b?.points) || 0) - (Number(a?.points) || 0) ||
+      String(a?.user_name || "").localeCompare(String(b?.user_name || ""))
+  );
+
+  const awards = [];
+  let lastPoints = null;
+  let lastRank = 0;
+
+  sorted.forEach((row, i) => {
+    const points = Number(row?.points) || 0;
+    const rank = points === lastPoints ? lastRank : i + 1;
+    lastPoints = points;
+    lastRank = rank;
+
+    if (points <= 0 || !row?.user_id) return;
+    const reward = TOP_REWARDS[rank];
+    if (!reward) return;
+
+    awards.push({
+      rank,
+      user_id: row.user_id,
+      user_name: row.user_name || "Player",
+      points,
+      reward_type: reward.reward_type,
+      reward_amount: reward.reward_amount,
+    });
+  });
+
+  return awards;
+}
+
+/** A month's awards, falling back to its frozen standings for older archives. */
+export function awardsOfArchive(archive) {
+  if (!archive) return [];
+  if (Array.isArray(archive.awards) && archive.awards.length) return archive.awards;
+  return topAwardsOf(archive.standings || []);
+}
+
+/** "3 Diamonds" / "500 Chips" — also reads legacy claim rows with no reward stored. */
+export function rewardLabel(award) {
+  if (!award) return "";
+  const type = award.reward_type === "chips" ? "chips" : "diamond";
+  const amount = Number(award.reward_amount) || (type === "diamond" ? 1 : 0);
+  const noun = type === "chips" ? "Chip" : "Diamond";
+  return `${amount} ${noun}${amount === 1 ? "" : "s"}`;
+}
+
 /** Live standings for a month, straight from the stored records. */
 export async function loadMonthStandings(monthKey) {
   if (!monthKey) return [];
   const [bets, races] = await Promise.all([readAllMonthBets(monthKey), readAllMonthRaces(monthKey)]);
   return buildStandings(bets, races);
+}
+
+/**
+ * Every archived month, newest first.
+ *
+ * Read in full rather than as a fixed recent window, so a reward left unclaimed
+ * for longer than the history the drawer shows is still found.
+ */
+export async function loadAllArchives() {
+  const rows = [];
+  let cursor = null;
+  for (let guard = 0; guard < 20; guard += 1) {
+    const page = await base44.entities.DerbySeasonHistory.list({
+      sort: "-month_key",
+      limit: 100,
+      ...(cursor ? { cursor } : {}),
+    });
+    rows.push(...(page.items || []));
+    if (!page.has_more || !page.next_cursor) break;
+    cursor = page.next_cursor;
+  }
+  return rows;
 }
 
 /* ── The month cycle ───────────────────────────────────────────────────── */
@@ -225,6 +326,7 @@ async function reconcileMonth({ monthKey, seasonNumber, finalDay }) {
         points: r.points,
       })),
       champions: champions.map((r) => ({ user_id: r.user_id, user_name: r.user_name, points: r.points })),
+      awards: topAwardsOf(standings),
       champion_id: champions[0]?.user_id || "",
       champion_name:
         champions.length > 1
@@ -312,7 +414,7 @@ export async function loadMyClaims(userId) {
   if (!userId) return [];
   const page = await base44.entities.DerbyMonthClaim.filter(
     { user_id: userId },
-    { sort: "-month_key", limit: 24 }
+    { sort: "-month_key", limit: 100 }
   );
   return page.items || [];
 }
@@ -329,7 +431,7 @@ async function loadMonthClaim(userId, monthKey) {
 /** Why a claim row can no longer be actioned, or "" when it is still open. */
 export function claimBlockedReason(claim) {
   if (!claim) return "";
-  if (claim.wallet_credited) return "This month's Diamond was already credited.";
+  if (claim.wallet_credited) return "This month's reward was already credited.";
   if (claim.claim_started) {
     return "Your claim is paused for admin review. Nothing is lost — an admin will confirm it.";
   }
@@ -337,16 +439,20 @@ export function claimBlockedReason(claim) {
 }
 
 /**
- * Claims one Diamond for a finished month.
+ * Claims one month's Top 3 reward — Diamonds for 1st, Chips for 2nd or 3rd.
  *
  * The token is written and re-read before the wallet moves, so two devices
  * pressing at once cannot both be paid. An ambiguous wallet write is never
  * retried: the row keeps claim_started without wallet_credited, which blocks
  * every later attempt until an admin verifies the balance.
  */
-export async function claimMonthDiamond({ user, monthKey, points }) {
-  if (!user?.id) throw new Error("Sign in to claim your Diamond.");
-  if (!monthKey) throw new Error("That month could not be identified.");
+export async function claimMonthReward({ user, monthKey, award }) {
+  if (!user?.id) throw new Error("Sign in to claim your reward.");
+  if (!monthKey || !award?.user_id) throw new Error("That reward could not be identified.");
+
+  const amount = Number(award.reward_amount) || 0;
+  const type = award.reward_type === "chips" ? "chips" : "diamond";
+  if (amount <= 0) throw new Error("That reward is not payable.");
 
   const existing = await loadMonthClaim(user.id, monthKey);
   const blocked = claimBlockedReason(existing);
@@ -363,7 +469,10 @@ export async function claimMonthDiamond({ user, monthKey, points }) {
     claim_started_at: stamp,
     wallet_credited: false,
     review_required: false,
-    points: Number(points) || 0,
+    points: Number(award.points) || 0,
+    rank: Number(award.rank) || 0,
+    reward_type: type,
+    reward_amount: amount,
   };
 
   const row = existing
@@ -380,15 +489,31 @@ export async function claimMonthDiamond({ user, monthKey, points }) {
     throw new Error("That claim was started on another device. Refresh before trying again.");
   }
 
+  const what = rewardLabel({ reward_type: type, reward_amount: amount });
+
   try {
     const me = await base44.auth.me();
-    await base44.auth.updateMe({ diamonds: (Number(me?.diamonds) || 0) + 1 });
+    if (type === "chips") {
+      const balanceAfter = (Number(me?.casinoChips) || 0) + amount;
+      await base44.auth.updateMe({ casinoChips: balanceAfter });
+      logChipMovement({
+        user,
+        mode: "wallet",
+        action_type: "win",
+        amount,
+        balance_after: balanceAfter,
+        chips_won: amount,
+        detail: `Daily Derby ${monthKey} monthly reward (rank ${Number(award.rank) || 0}) ${what}`,
+      });
+    } else {
+      await base44.auth.updateMe({ diamonds: (Number(me?.diamonds) || 0) + amount });
+    }
   } catch {
     await base44.entities.DerbyMonthClaim.update(row.id, {
       review_required: true,
-      review_note: "Diamond credit did not confirm — an admin must check the balance.",
+      review_note: `${what} credit did not confirm — an admin must check the balance.`,
     }).catch(() => {});
-    throw new Error("The Diamond could not be confirmed. It is paused for admin review — please don't retry.");
+    throw new Error(`The ${what} could not be confirmed. It is paused for admin review — please don't retry.`);
   }
 
   try {
@@ -399,7 +524,7 @@ export async function claimMonthDiamond({ user, monthKey, points }) {
   } catch {
     // The credit landed but could not be recorded. claim_started without
     // wallet_credited keeps the claim frozen until an admin verifies it.
-    throw new Error("The Diamond was credited but the record did not save. It is paused for admin review.");
+    throw new Error(`The ${what} was credited but the record did not save. It is paused for admin review.`);
   }
 
   return true;
@@ -407,7 +532,7 @@ export async function claimMonthDiamond({ user, monthKey, points }) {
 
 /**
  * Administrator resolution. `action` is one of:
- *   mark_credited   — the admin verified the Diamond did reach the balance
+ *   mark_credited   — the admin verified the reward did reach the balance
  *   authorize_retry — the admin verified it did NOT, and the player may try again
  */
 export async function adminResolveClaim({ adminUser, claim, action }) {
@@ -428,7 +553,7 @@ export async function adminResolveClaim({ adminUser, claim, action }) {
     claim_started: false,
     claim_token: "",
     review_required: false,
-    review_note: `Retry authorised by ${by} after verifying the Diamond was not credited`,
+    review_note: `Retry authorised by ${by} after verifying the reward was not credited`,
     resolved_by: by,
   });
 }

@@ -8,16 +8,36 @@
     },
     "user_name": {
       "type": "string",
-      "description": "Display name snapshot of the claiming champion."
+      "description": "Display name snapshot of the claiming player."
     },
     "month_key": {
       "type": "string",
-      "description": "Asia/Brunei calendar month (YYYY-MM) the Diamond was won in. One claim row per player per month."
+      "description": "Asia/Brunei calendar month (YYYY-MM) the reward was won in. One claim row per player per month."
+    },
+    "rank": {
+      "type": "number",
+      "description": "The player's final rank in that month (1, 2 or 3), using standard competition ranking so tied players share the rank. Kept for the admin review table."
+    },
+    "reward_type": {
+      "type": "string",
+      "enum": [
+        "diamond",
+        "chips"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow"
+      ],
+      "description": "Wallet this claim pays into: diamond = the player's diamonds, chips = casinoChips. Read when the claim is credited so the right balance is topped up."
+    },
+    "reward_amount": {
+      "type": "number",
+      "description": "Exact amount credited: 3 for a 1st-place Diamond, 500 or 100 for the chip ranks. Recorded before the wallet moves so an admin can verify the balance afterwards."
     },
     "points": {
       "type": "number",
       "default": 0,
-      "description": "The champion's final reconciled points for that month, kept for the admin review table."
+      "description": "The player's final reconciled points for that month, kept for the admin review table."
     },
     "claim_token": {
       "type": "string",
@@ -35,11 +55,11 @@
     "wallet_credited": {
       "type": "boolean",
       "default": false,
-      "description": "True only after the Diamond was confirmed added to the player's balance and the confirmation was saved. This is the one flag that closes a claim."
+      "description": "True only after the reward was confirmed added to the player's wallet and the confirmation was saved. This is the one flag that closes a claim."
     },
     "credited_at": {
       "type": "string",
-      "description": "ISO timestamp the Diamond credit was recorded."
+      "description": "ISO timestamp the reward credit was recorded."
     },
     "review_required": {
       "type": "boolean",
