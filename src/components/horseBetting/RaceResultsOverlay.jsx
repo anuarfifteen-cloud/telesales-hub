@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { ordinal, raceResults } from "@/lib/derbyFinish";
 import { groupBettorsByHorse, loadDayBettors } from "@/lib/derbyBettors";
-import { pointsForPlace } from "@/lib/derbySeason";
+import { pointsForPlace } from "@/lib/derbyMonth";
 import { rewardForPlace, todayKey } from "@/lib/horseRacing";
 import { useUserMap } from "@/hooks/useUserMap";
 import RacerSprite from "./RacerSprite";

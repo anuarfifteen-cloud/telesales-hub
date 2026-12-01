@@ -1,0 +1,85 @@
+{
+  "name": "DerbyMonthClaim",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Owner of this claim row. A player may only create their own claim."
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Display name snapshot of the claiming champion."
+    },
+    "month_key": {
+      "type": "string",
+      "description": "Asia/Brunei calendar month (YYYY-MM) the Diamond was won in. One claim row per player per month."
+    },
+    "points": {
+      "type": "number",
+      "default": 0,
+      "description": "The champion's final reconciled points for that month, kept for the admin review table."
+    },
+    "claim_token": {
+      "type": "string",
+      "description": "Random token written the moment a claim starts and re-read before the wallet is credited, so two devices pressing at once cannot both pay out."
+    },
+    "claim_started": {
+      "type": "boolean",
+      "default": false,
+      "description": "True once this player's claim has begun. A row that is claim_started but not wallet_credited is paused for admin review and can never be retried automatically."
+    },
+    "claim_started_at": {
+      "type": "string",
+      "description": "ISO timestamp the claim began."
+    },
+    "wallet_credited": {
+      "type": "boolean",
+      "default": false,
+      "description": "True only after the Diamond was confirmed added to the player's balance and the confirmation was saved. This is the one flag that closes a claim."
+    },
+    "credited_at": {
+      "type": "string",
+      "description": "ISO timestamp the Diamond credit was recorded."
+    },
+    "review_required": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when a wallet write could not be confirmed. The claim stays open and blocks further credit until an administrator verifies the balance."
+    },
+    "review_note": {
+      "type": "string",
+      "description": "Administrator or system note explaining an interrupted claim and its resolution."
+    },
+    "resolved_by": {
+      "type": "string",
+      "description": "Name of the administrator who last resolved this claim."
+    }
+  },
+  "required": [
+    "user_id",
+    "month_key"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "data.user_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

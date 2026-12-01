@@ -2,36 +2,47 @@
   "name": "DerbySeasonHistory",
   "type": "object",
   "properties": {
+    "month_key": {
+      "type": "string",
+      "description": "Asia/Brunei calendar month (YYYY-MM) this archive covers. One archive row per month; it is only created after that month's full reconciliation succeeded."
+    },
     "season_number": {
       "type": "number",
-      "description": "The finished season this archive belongs to."
+      "description": "The monthly cycle number this archive belongs to."
     },
     "final_day": {
       "type": "string",
-      "description": "Asia/Brunei race date that was the season's final day."
+      "description": "The month's last Asia/Brunei calendar day (YYYY-MM-DD)."
     },
     "standings": {
       "type": "array",
       "items": {
         "type": "object"
       },
-      "description": "Final standings frozen at archive time, each { rank, user_id, user_name, points }."
+      "description": "Final standings frozen at reconciliation, each { rank, user_id, user_name, points }."
+    },
+    "champions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Everyone who finished on the highest positive score, each { user_id, user_name, points }. Ties list every tied player; each of them may claim one Diamond."
     },
     "champion_id": {
       "type": "string",
-      "description": "User ID of the season champion (the top of the final standings)."
+      "description": "User ID of the top of the final standings, kept for older readers."
     },
     "champion_name": {
       "type": "string",
-      "description": "Display name of the season champion."
+      "description": "Display name of the champion, or a tie summary when several players shared the top score."
     },
     "champion_points": {
       "type": "number",
-      "description": "Points the champion finished the season on."
+      "description": "The winning score the month closed on."
     },
     "archived_at": {
       "type": "string",
-      "description": "ISO timestamp the standings were archived and the next season started."
+      "description": "ISO timestamp the standings were archived."
     }
   },
   "required": [

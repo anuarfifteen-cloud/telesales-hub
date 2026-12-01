@@ -5,7 +5,11 @@
     "season_number": {
       "type": "number",
       "default": 1,
-      "description": "Horse Betting season number. Increments when the finished season is archived, so every player's score row is compared against this number and starts again at 0 in the new season."
+      "description": "Running counter kept for the archive, so every monthly cycle has a unique number even though standings are now keyed on the calendar month."
+    },
+    "month_key": {
+      "type": "string",
+      "description": "Asia/Brunei calendar month (YYYY-MM) this cycle covers. One active row per month; the finished month is closed and archived into DerbySeasonHistory."
     },
     "status": {
       "type": "string",
@@ -18,19 +22,27 @@
         "gray"
       ],
       "default": "active",
-      "description": "active = points are accruing and qualified players can claim their 1 Diamond. closed = the season has been archived into DerbySeasonHistory and a newer season is running."
+      "description": "active = the month is still being played and its standings are provisional. closed = the month ended, every stored bet was reconciled into final standings, and the champions were archived."
     },
     "final_day": {
       "type": "string",
-      "description": "Asia/Brunei race date (YYYY-MM-DD) that became the season's final day, written the moment the first player reaches 100 points. The season stays open for claims until 23:59 that same day; the next visit after midnight archives it and starts the next season. Empty while nobody has qualified yet."
+      "description": "The month's last Asia/Brunei calendar day (YYYY-MM-DD). Written when the month row is created; the month is reconciled and closed on the first visit of the following month."
     },
     "started_at": {
       "type": "string",
-      "description": "ISO timestamp the season was created."
+      "description": "ISO timestamp the month was created."
+    },
+    "reconciled_at": {
+      "type": "string",
+      "description": "ISO timestamp every readable bet and race result for the month had been read and turned into final standings. Empty until the month is closed, so a half-read month never unlocks a claim."
+    },
+    "reconciled_by": {
+      "type": "string",
+      "description": "User ID of the player whose visit completed the reconciliation."
     },
     "closed_at": {
       "type": "string",
-      "description": "ISO timestamp the season was archived and the next one started."
+      "description": "ISO timestamp the month was archived and closed."
     }
   },
   "required": [

@@ -28,6 +28,7 @@ import AdminMysteryCardHistory from "./AdminMysteryCardHistory";
 import AdminDailyMissions from "./AdminDailyMissions";
 import AdminPlayerChipHistory from "./AdminPlayerChipHistory";
 import AdminHorseBettingRecovery from "./AdminHorseBettingRecovery";
+import AdminDerbyClaims from "./AdminDerbyClaims";
 
 const LIVE_FEED_KEY = "liveFeedEnabled";
 
@@ -469,8 +470,9 @@ export default function AdminDashboard({ onBack }) {
       )}
 
       {activeTab === "horseracing" && (
-        <main className="max-w-2xl mx-auto px-4 pt-4 pb-10">
+        <main className="max-w-2xl mx-auto px-4 pt-4 pb-10 space-y-4">
           <AdminHorseBettingRecovery />
+          <AdminDerbyClaims />
         </main>
       )}
 
