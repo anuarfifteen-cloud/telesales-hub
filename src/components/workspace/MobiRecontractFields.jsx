@@ -1,20 +1,73 @@
-import { CONTRACT_TYPES, MOBI_PLANS, mobiQuotaFor } from "@/lib/workspaceTemplates";
+import {
+  CONTRACT_TYPES,
+  MOBI_CURRENT_CONTRACTS,
+  MOBI_PLANS,
+  mobiCurrentQuotaFor,
+  mobiCurrentQuotasFor,
+  mobiQuotaFor,
+} from "@/lib/workspaceTemplates";
 import WorkspaceField from "./WorkspaceField";
 import DateDotInput from "./DateDotInput";
 import { INPUT } from "./workspaceStyles";
 
 /** Mobi-only recontract inputs. Kept separate from the Infinity field set. */
 export default function MobiRecontractFields({ fields, set }) {
-  // The quota is never typed: it follows the chosen plan and contract type.
+  // The upgrade quota is never typed: it follows the chosen plan and contract.
   const quota = mobiQuotaFor(fields.mobiUpgradePlan, fields.mobiContract);
+  // The current plan keeps its own contract and quota, apart from the upgrade.
+  const currentQuotas = mobiCurrentQuotasFor(fields.mobiCurrentContract);
+
+  // A plan or contract change re-seeds that plan's own quota to a valid choice.
+  const pickCurrentQuota = (plan, contract) =>
+    set("mobiCurrentDataQuota")({
+      target: { value: String(mobiCurrentQuotaFor(plan, contract)) },
+    });
+
+  const onCurrentPlanChange = (e) => {
+    set("mobiCurrentPlan")(e);
+    pickCurrentQuota(e.target.value, fields.mobiCurrentContract);
+  };
+
+  const onCurrentContractChange = (e) => {
+    set("mobiCurrentContract")(e);
+    pickCurrentQuota(fields.mobiCurrentPlan, e.target.value);
+  };
 
   return (
     <>
       <WorkspaceField label="Current Plan">
-        <select value={fields.mobiCurrentPlan} onChange={set("mobiCurrentPlan")} className={INPUT}>
+        <select value={fields.mobiCurrentPlan} onChange={onCurrentPlanChange} className={INPUT}>
           {MOBI_PLANS.map((plan) => (
             <option key={plan} value={plan}>
               {plan}
+            </option>
+          ))}
+        </select>
+      </WorkspaceField>
+
+      <WorkspaceField label="Current Contract">
+        <select
+          value={fields.mobiCurrentContract}
+          onChange={onCurrentContractChange}
+          className={INPUT}
+        >
+          {MOBI_CURRENT_CONTRACTS.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
+        </select>
+      </WorkspaceField>
+
+      <WorkspaceField label="Current Data Quota (GB)">
+        <select
+          value={fields.mobiCurrentDataQuota}
+          onChange={set("mobiCurrentDataQuota")}
+          className={INPUT}
+        >
+          {currentQuotas.map((option) => (
+            <option key={option} value={option}>
+              {option}
             </option>
           ))}
         </select>

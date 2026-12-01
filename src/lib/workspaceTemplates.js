@@ -275,6 +275,36 @@ export function mobiQuotaFor(plan, contract) {
   return MOBI_DATA_QUOTAS[contract]?.[plan] ?? "";
 }
 
+/** The current plan's own contract state, chosen separately from the upgrade. */
+export const MOBI_CURRENT_CONTRACTS = ["Non-Contract", "24M Contract"];
+
+/** Contract type a current-plan state reads its quota from. */
+function mobiQuotaKey(contract) {
+  return contract === MOBI_CURRENT_CONTRACTS[1] ? "More Data" : "Payless";
+}
+
+/** The quota options offered for the current plan's own contract state. */
+export function mobiCurrentQuotasFor(contract) {
+  return MOBI_PLANS.map((plan) => MOBI_DATA_QUOTAS[mobiQuotaKey(contract)][plan]);
+}
+
+/** The current plan's own quota, used as that dropdown's selection. */
+export function mobiCurrentQuotaFor(plan, contract) {
+  return mobiQuotaFor(plan, mobiQuotaKey(contract));
+}
+
+/** The plan's monthly tier amount, read from its name (Mobi 18 → 18). */
+export function mobiTierOf(plan) {
+  const digits = String(plan || "").replace(/[^\d]/g, "");
+  return digits ? Number(digits) : 0;
+}
+
+/** The extra deposit owed when upgrading to a higher tier, in dollars. */
+export function mobiDepositDifference(currentPlan, upgradePlan) {
+  const difference = mobiTierOf(upgradePlan) - mobiTierOf(currentPlan);
+  return difference > 0 ? difference : 0;
+}
+
 /** Infinity recontract plans, contracts and speeds. Infinity has no Payless tier. */
 export const INFINITY_PLANS = [
   "Infinity 38",
@@ -506,10 +536,18 @@ export function buildBcaeNote(category, fields) {
   }
 
   const currentPlan = fill(fields.mobiCurrentPlan, "[Current Plan]");
+  const currentContract = fill(fields.mobiCurrentContract, "[Current Contract]");
+  const currentQuota = `${fill(fields.mobiCurrentDataQuota, "[Current Data Quota]")}GB`;
   const upgradePlan = fill(fields.mobiUpgradePlan, "[Upgrade Plan]");
   const contractType = fill(fields.mobiContract, "[Contract Type]");
   const dataQuota = fill(fields.mobiDataQuota, "[Data Quota]");
   const effectiveDate = fill(formatDotDate(fields.mobiEffectiveDate), "[Effective Date]");
+
+  // A higher upgrade tier carries an extra deposit; equal or lower tiers do not.
+  const deposit = mobiDepositDifference(fields.mobiCurrentPlan, fields.mobiUpgradePlan);
+  const depositLine = deposit
+    ? ` Sub acknowledges there will be a $${deposit} additional deposit reflected on the next bill.`
+    : "";
 
   return [
     `BCAE REF: ${ref}`,
@@ -518,7 +556,7 @@ export function buildBcaeNote(category, fields) {
     "- no outstanding bills.",
     "- not under contract.",
     "",
-    `Current Plan : ${currentPlan}`,
+    `Current Plan : ${currentPlan} ${currentContract} - ${currentQuota}.`,
     `Upgrade Plan : ${upgradePlan} 24months - ${contractType} ${dataQuota}GB.`,
     `*Effective Date : ${effectiveDate}*`,
     "",
@@ -530,6 +568,6 @@ export function buildBcaeNote(category, fields) {
     "",
     "Kindly help to upgrade the plan, thank you.",
     "",
-    "Remarks : Sub called from 16888 and request to upgrade the plan, thank you.",
+    `Remarks : Sub called from 16888 and request to upgrade the plan, thank you.${depositLine}`,
   ].join("\n");
 }

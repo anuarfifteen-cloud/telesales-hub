@@ -9,12 +9,14 @@ import {
   INFINITY_CURRENT_CONTRACTS,
   INFINITY_PLANS,
   INFINITY_SPEEDS,
+  MOBI_CURRENT_CONTRACTS,
   MOBI_PLANS,
   PAYMENT_STATUSES,
   PICKUP_ITEMS,
   buildBcaeNote,
   infinityCurrentQuotaFor,
   infinityUpgradeQuotaFor,
+  mobiCurrentQuotaFor,
   mobiQuotaFor,
 } from "@/lib/workspaceTemplates";
 import WorkspacePills from "./WorkspacePills";
@@ -45,6 +47,8 @@ const EMPTY_FIELDS = {
   instantDelivery: false,
   imsi: "",
   mobiCurrentPlan: MOBI_PLANS[0],
+  mobiCurrentContract: MOBI_CURRENT_CONTRACTS[0],
+  mobiCurrentDataQuota: String(mobiCurrentQuotaFor(MOBI_PLANS[0], MOBI_CURRENT_CONTRACTS[0])),
   mobiUpgradePlan: MOBI_PLANS[0],
   mobiContract: CONTRACT_TYPES[0],
   mobiEffectiveDate: "",
