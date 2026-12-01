@@ -254,7 +254,7 @@ export const BCAE_CATEGORIES = [
     key: "urgent",
     label: "URGENT DELIVERY",
     title: "Urgent Delivery Request",
-    guideline: "Assign to Delivery Officer",
+    guideline: "Assign to Customer Fulfilment",
   },
 ];
 
