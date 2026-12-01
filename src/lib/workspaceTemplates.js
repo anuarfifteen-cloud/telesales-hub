@@ -250,6 +250,12 @@ export const BCAE_CATEGORIES = [
     title: "Mobi More Data / Payless Recontract",
     guideline: "Assign to Branches Officer",
   },
+  {
+    key: "urgent",
+    label: "URGENT DELIVERY",
+    title: "Urgent Delivery Request",
+    guideline: "Assign to Delivery Officer",
+  },
 ];
 
 /** Plans offered in the recontract ticket dropdowns. */
@@ -380,6 +386,30 @@ export function buildBcaeNote(category, fields) {
       `Number to be contacted: ${contact}`,
       "",
       remarks,
+    ].join("\n");
+  }
+
+  if (category === "urgent") {
+    const complaints = fill(fields.complaintsNo, "[Complaints No]");
+    const deliveryOrder = fill(fields.doRef, "[DO]");
+
+    return [
+      `Require urgent assistance with the delivery for the following customer today, ${date}. The customer has already completed the payment and called to request immediate delivery, as the item is needed urgently.`,
+      "",
+      "Delivery Details:",
+      `BCAE Ref: ${ref}`,
+      `Order ID: ${subId}`,
+      `Complaints No: ${complaints}`,
+      `DO: ${deliveryOrder} (Kindly assist with this request)`,
+      "",
+      "Customer Information:",
+      `Name: ${name}`,
+      `IC No: ${ic}`,
+      `Contact No: ${contact}`,
+      "",
+      "Your prompt help with this urgent delivery is greatly appreciated.",
+      "",
+      "Thank you.",
     ].join("\n");
   }
 

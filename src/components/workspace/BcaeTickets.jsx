@@ -32,6 +32,8 @@ const EMPTY_FIELDS = {
   customerName: "",
   ic: "",
   contact: "",
+  complaintsNo: "",
+  doRef: "",
   pickupItem: "",
   pickupDate: "",
   pickupTime: "",
@@ -57,12 +59,14 @@ const SUB_ID_LABELS = {
   activation: "Order ID",
   infinity: "Acc ID",
   mobi: "Acc ID",
+  urgent: "Order ID",
 };
 
 const SUB_ID_PLACEHOLDERS = {
   activation: "Order ID",
   infinity: "Acc ID",
   mobi: "Acc ID",
+  urgent: "Order ID",
 };
 
 /** Today / Select Date choice for the SIM Activation remarks. */
@@ -78,6 +82,7 @@ const DETAILS_TITLES = {
   activation: "Activation Details",
   infinity: "Plan Details",
   mobi: "Plan Details",
+  urgent: "Delivery Details",
 };
 
 /** BCAE Tickets: quick inputs feeding one live, editable ticket template. */
@@ -255,6 +260,27 @@ export default function BcaeTickets() {
                   />
                 </WorkspaceField>
               )}
+            </>
+          )}
+
+          {category === "urgent" && (
+            <>
+              <WorkspaceField label="Complaints No">
+                <input
+                  value={fields.complaintsNo}
+                  onChange={set("complaintsNo")}
+                  placeholder="Complaints number"
+                  className={INPUT}
+                />
+              </WorkspaceField>
+              <WorkspaceField label="DO">
+                <input
+                  value={fields.doRef}
+                  onChange={set("doRef")}
+                  placeholder="DO number"
+                  className={INPUT}
+                />
+              </WorkspaceField>
             </>
           )}
 
