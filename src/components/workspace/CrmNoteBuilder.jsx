@@ -78,6 +78,8 @@ export default function CrmNoteBuilder() {
           options={SALES_CHANNELS.map((channel) => ({ key: channel, label: channel }))}
           value={salesChannel}
           onChange={setSalesChannel}
+          // Stacked full-width on mobile, three even columns on desktop.
+          className="grid grid-cols-1 gap-1.5 sm:grid-cols-3"
         />
 
         <div className="mt-3 border-t border-border pt-3">

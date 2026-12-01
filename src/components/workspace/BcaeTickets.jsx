@@ -160,6 +160,8 @@ export default function BcaeTickets() {
           options={BCAE_CATEGORIES.map(({ key, label }) => ({ key, label }))}
           value={category}
           onChange={setCategory}
+          // Five pills: two even rows on mobile (last one spans both), one row on desktop.
+          className="grid grid-cols-2 gap-1.5 sm:grid-cols-5 [&>button:last-child]:col-span-2 sm:[&>button:last-child]:col-span-1"
         />
       </div>
 
