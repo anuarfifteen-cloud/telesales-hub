@@ -1,5 +1,7 @@
 import {
   CONTRACT_TYPES,
+  MOBI_BILLING_STATUSES,
+  MOBI_CONTRACT_STATUSES,
   MOBI_CURRENT_CONTRACTS,
   MOBI_PLANS,
   mobiCurrentQuotaFor,
@@ -7,6 +9,7 @@ import {
   mobiQuotaFor,
 } from "@/lib/workspaceTemplates";
 import WorkspaceField from "./WorkspaceField";
+import WorkspacePills from "./WorkspacePills";
 import DateDotInput from "./DateDotInput";
 import { CARD, INPUT } from "./workspaceStyles";
 
@@ -122,6 +125,50 @@ export default function MobiRecontractFields({ fields, set }) {
             label="Mobi Effective Date"
           />
         </WorkspaceField>
+      </div>
+
+      {/* Billing and contract state are chosen independently of the plan change. */}
+      <div className={CARD}>
+        <p className={CARD_TITLE}>Billing &amp; Contract Status</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <WorkspaceField label="Billing Status">
+            <WorkspacePills
+              options={MOBI_BILLING_STATUSES}
+              value={fields.mobiBillingStatus}
+              onChange={(key) => pick("mobiBillingStatus", key)}
+            />
+          </WorkspaceField>
+
+          <WorkspaceField label="Contract Status">
+            <WorkspacePills
+              options={MOBI_CONTRACT_STATUSES}
+              value={fields.mobiContractStatus}
+              onChange={(key) => pick("mobiContractStatus", key)}
+            />
+          </WorkspaceField>
+
+          {fields.mobiBillingStatus === "current" && (
+            <WorkspaceField label="Bill Amount ($)">
+              <input
+                value={fields.mobiBillAmount}
+                onChange={set("mobiBillAmount")}
+                placeholder="90"
+                inputMode="decimal"
+                className={INPUT}
+              />
+            </WorkspaceField>
+          )}
+
+          {fields.mobiContractStatus === "ends" && (
+            <WorkspaceField label="Contract End Date">
+              <DateDotInput
+                value={fields.mobiContractEndDate}
+                onChange={(iso) => pick("mobiContractEndDate", iso)}
+                label="Contract End Date"
+              />
+            </WorkspaceField>
+          )}
+        </div>
       </div>
     </>
   );

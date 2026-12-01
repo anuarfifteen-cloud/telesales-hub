@@ -52,6 +52,10 @@ const EMPTY_FIELDS = {
   mobiUpgradePlan: MOBI_PLANS[0],
   mobiContract: CONTRACT_TYPES[0],
   mobiEffectiveDate: "",
+  mobiBillingStatus: "none",
+  mobiBillAmount: "",
+  mobiContractStatus: "active",
+  mobiContractEndDate: "",
   infinityCurrentPlan: INFINITY_PLANS[0],
   infinityCurrentContract: INFINITY_CURRENT_CONTRACTS[0],
   infinityCurrentDataQuota: String(
@@ -121,7 +125,14 @@ export default function BcaeTickets() {
     !fields.pickupTime && "Pick-Up Time",
     !fields.pickupStatus && "Payment Status",
   ].filter(Boolean);
-  const missing = category === "pickup" ? missingPickup : [];
+  // A chosen bill or contract-end status needs its own value before copying.
+  const missingMobi = [
+    fields.mobiBillingStatus === "current" &&
+      !String(fields.mobiBillAmount || "").trim() &&
+      "Bill Amount",
+    fields.mobiContractStatus === "ends" && !fields.mobiContractEndDate && "Contract End Date",
+  ].filter(Boolean);
+  const missing = category === "pickup" ? missingPickup : category === "mobi" ? missingMobi : [];
   const [showMissing, setShowMissing] = useState(false);
   useEffect(() => {
     if (missing.length === 0) setShowMissing(false);

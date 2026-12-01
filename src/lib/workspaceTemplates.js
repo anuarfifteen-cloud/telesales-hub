@@ -309,6 +309,18 @@ export function mobiDepositDifference(currentPlan, upgradePlan) {
 /** Flat fee acknowledged when the target plan is a lower tier than the current one. */
 export const MOBI_DOWNGRADE_FEE = 10;
 
+/** Billing state written into the Mobi ticket's first status line. */
+export const MOBI_BILLING_STATUSES = [
+  { key: "none", label: "No Outstanding Bills" },
+  { key: "current", label: "Current Bills" },
+];
+
+/** Contract state written into the Mobi ticket's second status line. */
+export const MOBI_CONTRACT_STATUSES = [
+  { key: "active", label: "Not Under Contract" },
+  { key: "ends", label: "Contract Ends" },
+];
+
 /** Infinity recontract plans, contracts and speeds. Infinity has no Payless tier. */
 export const INFINITY_PLANS = [
   "Infinity 38",
@@ -555,6 +567,17 @@ export function buildBcaeNote(category, fields) {
     ? ` Sub acknowledges there will be a $${deposit} additional deposit reflected on the next bill.`
     : "";
   const change = isDowngrade ? "downgrade" : "upgrade";
+  // Billing and contract status are chosen independently of the plan change.
+  const billAmount = String(fields.mobiBillAmount ?? "").trim();
+  const billingLine =
+    fields.mobiBillingStatus === "current"
+      ? `- Current Bills: $${billAmount || "[Bill Amount]"}`
+      : "- no outstanding bills.";
+  const contractEnd = formatDotDate(fields.mobiContractEndDate);
+  const contractLine =
+    fields.mobiContractStatus === "ends"
+      ? `- Contract Ends: ${contractEnd || "[Contract End Date]"}`
+      : "- not under contract.";
   const remarks = isDowngrade
     ? `Remarks : Sub called from 16888 and request to downgrade the plan, thank you. Sub acknowledges there will be a $${MOBI_DOWNGRADE_FEE} downgrade fee reflected on the next bills.`
     : `Remarks : Sub called from 16888 and request to upgrade the plan, thank you.${depositLine}`;
@@ -563,8 +586,8 @@ export function buildBcaeNote(category, fields) {
     `BCAE REF: ${ref}`,
     "",
     `Sub requests to ${change} the mobi plan to ${upgradePlan} ${contractType} - ${dataQuota}GB, Recontract 24 months.`,
-    "- no outstanding bills.",
-    "- not under contract.",
+    billingLine,
+    contractLine,
     "",
     `Current Plan : ${currentPlan} ${currentContract} - ${currentQuota}.`,
     `Upgrade Plan : ${upgradePlan} 24months - ${contractType} ${dataQuota}GB.`,
