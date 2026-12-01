@@ -1172,3 +1172,12 @@
 [data-theme="royal_batik"] .closer-offer-bubble p span {
   color: #ffd400 !important;
 }
+
+/* ── Arcade hero carousel: gentle cross-fade as each slide comes in ── */
+@keyframes hero-slide-in {
+  from { opacity: 0; transform: scale(1.012); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.hero-slide-fade {
+  animation: hero-slide-in 0.55s ease-out;
+}

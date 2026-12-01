@@ -13,8 +13,10 @@ import {
 } from "lucide-react";
 import CatalogTile from "./CatalogTile";
 import CatalogSection from "./CatalogSection";
+import HeroCarousel from "./HeroCarousel";
+import DerbyHeroSlide from "./DerbyHeroSlide";
+import DealbreakerHeroSlide from "./DealbreakerHeroSlide";
 import MiniChipIcon from "@/components/casino21/MiniChipIcon";
-import { CLOSER_BG } from "@/lib/closerTheme";
 
 // Gold token icon — the same artwork the wallet pill shows beside TOKENS.
 const TOKEN_IMG =
@@ -79,46 +81,21 @@ export default function TokensCatalog({ onOpen, ninjaEnabled, scratchAccess, hor
 
   return (
     <div className="flex flex-col gap-5 pb-2">
-      {/* The Closer feature banner */}
-      <button
-        type="button"
-        id="dealbreaker-card"
-        onClick={() => onOpen("closer")}
-        className="dealbreaker-hero relative scroll-mt-24 w-full overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-left transition-transform active:scale-[0.99]"
-        style={{ boxShadow: "0 16px 32px -14px rgba(12, 47, 42, 0.8)" }}
-      >
-        <img
-          src={CLOSER_BG}
-          alt=""
-          loading="eager"
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: "12% 32%" }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(10,38,34,0.45) 0%, rgba(11,42,37,0.9) 52%, #0b2a25 100%)",
-          }}
-        />
-        <div className="relative flex min-h-[118px] flex-col items-end justify-center gap-1 px-4 text-right">
-          <span className="text-[9px] font-black uppercase tracking-[0.18em]" style={{ color: "rgba(255,255,255,0.6)" }}>
-            New Release
-          </span>
-          <span className="text-[19px] font-black uppercase leading-none tracking-wide" style={{ color: "#f7c25a" }}>
-            Dealbreaker
-          </span>
-          <span className="text-[10px] font-semibold" style={{ color: "rgba(255,255,255,0.78)" }}>
-            Take the Deal. Or Risk It All!
-          </span>
-          <span
-            className="mt-1.5 inline-flex items-center rounded-full px-4 py-1.5 text-[10px] font-black uppercase tracking-widest"
-            style={{ background: "linear-gradient(90deg, #fecf6a 0%, #d4a34b 100%)", color: "#3a2405" }}
-          >
-            Play Now
-          </span>
-        </div>
-      </button>
+      {/* Auto-sliding hero: Daily Derby first, then Dealbreaker */}
+      <HeroCarousel
+        slides={[
+          horseAccess && {
+            key: "derby",
+            label: "Horse Betting",
+            node: <DerbyHeroSlide onPlay={() => onOpen("horseracing")} />,
+          },
+          {
+            key: "closer",
+            label: "Dealbreaker",
+            node: <DealbreakerHeroSlide onPlay={() => onOpen("closer")} />,
+          },
+        ].filter(Boolean)}
+      />
 
       {/* Monthly tournaments */}
       <CatalogSection
