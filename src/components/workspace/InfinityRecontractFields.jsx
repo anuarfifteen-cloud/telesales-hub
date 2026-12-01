@@ -1,5 +1,6 @@
 import {
   INFINITY_CONTRACTS,
+  INFINITY_CURRENT_CONTRACTS,
   INFINITY_DATA_QUOTAS,
   INFINITY_PLANS,
   INFINITY_SPEEDS,
@@ -11,11 +12,13 @@ import { INPUT } from "./workspaceStyles";
 
 /** Infinity-only recontract inputs. Kept separate from the Mobi field set. */
 export default function InfinityRecontractFields({ fields, set }) {
-  // Switching the plan pre-selects that plan's official quota, which the agent
-  // can still change to any of the six allowed quotas.
+  // The current plan and the upgrade option each keep their own contract, quota
+  // and speed, so changing one side never rewrites the other.
   const onCurrentPlanChange = (e) => {
     set("infinityCurrentPlan")(e);
-    set("infinityDataQuota")({ target: { value: String(infinityDefaultQuotaFor(e.target.value)) } });
+    set("infinityCurrentDataQuota")({
+      target: { value: String(infinityDefaultQuotaFor(e.target.value)) },
+    });
   };
 
   return (
@@ -29,6 +32,48 @@ export default function InfinityRecontractFields({ fields, set }) {
           {INFINITY_PLANS.map((plan) => (
             <option key={plan} value={plan}>
               {plan}
+            </option>
+          ))}
+        </select>
+      </WorkspaceField>
+
+      <WorkspaceField label="Current Contract">
+        <select
+          value={fields.infinityCurrentContract}
+          onChange={set("infinityCurrentContract")}
+          className={INPUT}
+        >
+          {INFINITY_CURRENT_CONTRACTS.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
+        </select>
+      </WorkspaceField>
+
+      <WorkspaceField label="Current Data Quota (GB)">
+        <select
+          value={fields.infinityCurrentDataQuota}
+          onChange={set("infinityCurrentDataQuota")}
+          className={INPUT}
+        >
+          {INFINITY_DATA_QUOTAS.map((quota) => (
+            <option key={quota} value={quota}>
+              {quota}
+            </option>
+          ))}
+        </select>
+      </WorkspaceField>
+
+      <WorkspaceField label="Current Speed">
+        <select
+          value={fields.infinityCurrentSpeed}
+          onChange={set("infinityCurrentSpeed")}
+          className={INPUT}
+        >
+          {INFINITY_SPEEDS.map((speed) => (
+            <option key={speed} value={speed}>
+              {speed}
             </option>
           ))}
         </select>
@@ -48,7 +93,7 @@ export default function InfinityRecontractFields({ fields, set }) {
         </select>
       </WorkspaceField>
 
-      <WorkspaceField label="Infinity Contract">
+      <WorkspaceField label="Upgrade Contract">
         <select
           value={fields.infinityContract}
           onChange={set("infinityContract")}
@@ -62,7 +107,7 @@ export default function InfinityRecontractFields({ fields, set }) {
         </select>
       </WorkspaceField>
 
-      <WorkspaceField label="Infinity Data Quota (GB)">
+      <WorkspaceField label="Upgrade Data Quota (GB)">
         <select
           value={fields.infinityDataQuota}
           onChange={set("infinityDataQuota")}
@@ -76,7 +121,7 @@ export default function InfinityRecontractFields({ fields, set }) {
         </select>
       </WorkspaceField>
 
-      <WorkspaceField label="Infinity Speed">
+      <WorkspaceField label="Upgrade Speed">
         <select value={fields.infinitySpeed} onChange={set("infinitySpeed")} className={INPUT}>
           {INFINITY_SPEEDS.map((speed) => (
             <option key={speed} value={speed}>

@@ -288,6 +288,21 @@ export const INFINITY_PLANS = [
 export const INFINITY_CONTRACTS = ["More Data", "Device"];
 export const INFINITY_SPEEDS = ["100Mbps", "200Mbps", "500Mbps"];
 
+/** The current plan's own contract state, chosen separately from the add-on. */
+export const INFINITY_CURRENT_CONTRACTS = ["Non-Contract", "24M Contract"];
+
+/** The plan's monthly tier amount, read from its name (Infinity 38 → 38). */
+export function infinityTierOf(plan) {
+  const digits = String(plan || "").replace(/[^\d]/g, "");
+  return digits ? Number(digits) : 0;
+}
+
+/** The extra deposit owed when upgrading to a higher tier, in dollars. */
+export function infinityDepositDifference(currentPlan, upgradePlan) {
+  const difference = infinityTierOf(upgradePlan) - infinityTierOf(currentPlan);
+  return difference > 0 ? difference : 0;
+}
+
 /** The only Infinity data quotas a ticket may carry. */
 export const INFINITY_DATA_QUOTAS = [650, 1000, 1500, 2000, 2500, "UNLIMITED"];
 
@@ -415,15 +430,30 @@ export function buildBcaeNote(category, fields) {
 
   if (category === "infinity") {
     const currentPlan = fill(fields.infinityCurrentPlan, "[Infinity Current Plan]");
+    const currentContract = fill(fields.infinityCurrentContract, "[Infinity Current Contract]");
+    // UNLIMITED carries no unit; every numeric quota is written in GB.
+    const currentQuotaValue = fill(fields.infinityCurrentDataQuota, "[Infinity Current Data Quota]");
+    const currentQuota =
+      currentQuotaValue === "UNLIMITED" ? currentQuotaValue : `${currentQuotaValue}GB`;
+    const currentSpeed = fill(fields.infinityCurrentSpeed, "[Infinity Current Speed]");
+
     const upgradePlan = fill(fields.infinityUpgradePlan, "[Infinity Upgrade Plan]");
     const contract = fill(fields.infinityContract, "[Infinity Contract]");
-    // UNLIMITED carries no unit; every numeric quota is written in GB.
     const quotaValue = fill(fields.infinityDataQuota, "[Infinity Data Quota]");
     const quota = quotaValue === "UNLIMITED" ? quotaValue : `${quotaValue}GB`;
     const speed = fill(fields.infinitySpeed, "[Infinity Speed]");
     const effectiveDate = fill(formatDotDate(fields.infinityEffectiveDate), "[Effective Date]");
 
     const serviceLine = fill(fields.serviceLine, "[Service Line]");
+
+    // A higher upgrade tier carries an extra deposit; equal or lower tiers do not.
+    const deposit = infinityDepositDifference(
+      fields.infinityCurrentPlan,
+      fields.infinityUpgradePlan
+    );
+    const depositLine = deposit
+      ? ` Sub acknowledges there will be a $${deposit} additional deposit reflected on the next bill.`
+      : "";
 
     return [
       `BCAE REF: ${ref}`,
@@ -434,11 +464,11 @@ export function buildBcaeNote(category, fields) {
       `IC No: ${ic}`,
       `Contact num: ${contact}`,
       "",
-      `Current Plan: ${currentPlan}`,
+      `Current Plan: ${currentPlan} ${currentContract} - ${currentQuota} | ${currentSpeed}`,
       `Infinity add on choice: ${upgradePlan} 24M Contract - ${contract} ${quota} | ${speed}`,
       `*Effective Date: ${effectiveDate}*`,
       "",
-      `Remarks: Sub would like to recontract with ${upgradePlan} ${contract} effective ${effectiveDate}. Please assist and contact sub at ${contact}. Thank you.`,
+      `Remarks: Sub would like to recontract with ${upgradePlan} ${contract} effective ${effectiveDate}.${depositLine} Please assist and contact sub at ${contact}. Thank you.`,
     ].join("\n");
   }
 
