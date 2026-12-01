@@ -91,8 +91,6 @@ const DETAILS_TITLES = {
   pickup: "Pick-Up Details",
   // Branch, item, date, time and payment status all live in this card.
   activation: "Activation Details",
-  infinity: "Plan Details",
-  mobi: "Plan Details",
   urgent: "Delivery Details",
 };
 
@@ -225,6 +223,11 @@ export default function BcaeTickets() {
         </div>
       </div>
 
+      {/* Mobi and Infinity recontracts split their inputs into two plan cards. */}
+      {category === "mobi" && <MobiRecontractFields fields={fields} set={set} />}
+      {category === "infinity" && <InfinityRecontractFields fields={fields} set={set} />}
+
+      {category !== "mobi" && category !== "infinity" && (
       <div className={CARD}>
         <p className="mb-3 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
           {DETAILS_TITLES[category]}
@@ -299,10 +302,6 @@ export default function BcaeTickets() {
             </>
           )}
 
-          {category === "infinity" && <InfinityRecontractFields fields={fields} set={set} />}
-
-          {category === "mobi" && <MobiRecontractFields fields={fields} set={set} />}
-
           {category === "pickup" && (
             <>
               <WorkspaceField label="Branch">
@@ -358,6 +357,7 @@ export default function BcaeTickets() {
           )}
         </div>
       </div>
+      )}
 
       <div className={CARD}>
         <div className="mb-2 flex items-center justify-between gap-2">
