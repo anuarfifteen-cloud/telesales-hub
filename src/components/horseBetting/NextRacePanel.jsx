@@ -18,7 +18,7 @@ import {
 
 /**
  * The next race board, always shown under today's race. Locked with a countdown
- * until 18:00 Brunei (verified network clock), then it becomes the normal bet
+ * until 13:00 Brunei (verified network clock), then it becomes the normal bet
  * slip for the next race date.
  */
 export default function NextRacePanel({ user, now, balance, onUserUpdate }) {
@@ -92,7 +92,7 @@ export default function NextRacePanel({ user, now, balance, onUserUpdate }) {
               : "border-amber-400/50 bg-amber-400/10 text-amber-200"
           }`}
         >
-          {open ? "Betting open" : "Opens 6:00 PM"}
+          {open ? "Betting open" : "Opens 1:00 PM"}
         </span>
       </div>
 
@@ -141,7 +141,7 @@ export default function NextRacePanel({ user, now, balance, onUserUpdate }) {
         <div className="rounded-2xl border border-border bg-white/95 p-4 text-center">
           <Lock className="mx-auto h-5 w-5 text-amber-500" />
           <p className="mt-1.5 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
-            Betting opens at 6:00 PM
+            Betting opens at 1:00 PM
           </p>
           <p className="mt-1 flex items-center justify-center gap-1.5 text-2xl font-black tabular-nums text-foreground">
             <Timer className="h-4 w-4 text-amber-500" />

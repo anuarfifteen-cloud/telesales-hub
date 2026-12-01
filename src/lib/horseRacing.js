@@ -120,9 +120,9 @@ export function formatClock(ms) {
   return `${h}:${m}:${s}`;
 }
 
-export const NEXT_BET_OPEN_MINUTES = 18 * 60; // 18:00 Brunei — the next race opens for bets
+export const NEXT_BET_OPEN_MINUTES = 13 * 60; // 13:00 Brunei — the next race opens for bets
 
-/** Whether the next race is open for bets (from 18:00 the evening before). */
+/** Whether the next race is open for bets (from 13:00 the day before). */
 export function isNextBettingOpen(date = networkDate()) {
   return bruneiMinutes(date) >= NEXT_BET_OPEN_MINUTES;
 }
@@ -133,7 +133,7 @@ export function nextRaceKey(date = networkDate()) {
   return ahead.toLocaleDateString("en-CA", { timeZone: "Asia/Brunei" });
 }
 
-/** "HH:MM:SS" until the next race opens at 18:00 Brunei. */
+/** "HH:MM:SS" until the next race opens at 13:00 Brunei. */
 export function msUntilNextBetOpen(date = networkDate()) {
   const mins = bruneiMinutes(date);
   if (mins >= NEXT_BET_OPEN_MINUTES) return 0;

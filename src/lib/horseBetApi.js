@@ -88,7 +88,7 @@ export async function placeBet({ user, race, horseId, stake }) {
   if (!STAKE_OPTIONS.includes(Number(stake)))
     throw new Error("Choose a 10, 25, 50 or 100 chip stake.");
   // The race date decides the window: today's race closes at noon, the next
-  // race opens at 18:00 the evening before and runs until noon on its own day.
+  // race opens at 13:00 the day before and runs until noon on its own day.
   const bettableToday = race.race_date === todayKey() && isBettingOpen();
   const bettableNext = race.race_date === nextRaceKey() && isNextBettingOpen();
   if (!bettableToday && !bettableNext) throw new Error("Bets are closed for that race.");
