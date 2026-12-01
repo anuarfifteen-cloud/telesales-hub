@@ -13,7 +13,8 @@ import {
   PAYMENT_STATUSES,
   PICKUP_ITEMS,
   buildBcaeNote,
-  infinityDefaultQuotaFor,
+  infinityCurrentQuotaFor,
+  infinityUpgradeQuotaFor,
   mobiQuotaFor,
 } from "@/lib/workspaceTemplates";
 import WorkspacePills from "./WorkspacePills";
@@ -49,11 +50,13 @@ const EMPTY_FIELDS = {
   mobiEffectiveDate: "",
   infinityCurrentPlan: INFINITY_PLANS[0],
   infinityCurrentContract: INFINITY_CURRENT_CONTRACTS[0],
-  infinityCurrentDataQuota: String(infinityDefaultQuotaFor(INFINITY_PLANS[0])),
+  infinityCurrentDataQuota: String(
+    infinityCurrentQuotaFor(INFINITY_PLANS[0], INFINITY_CURRENT_CONTRACTS[0])
+  ),
   infinityCurrentSpeed: INFINITY_SPEEDS[0],
   infinityUpgradePlan: INFINITY_PLANS[0],
   infinityContract: INFINITY_CONTRACTS[0],
-  infinityDataQuota: String(infinityDefaultQuotaFor(INFINITY_PLANS[0])),
+  infinityDataQuota: String(infinityUpgradeQuotaFor(INFINITY_PLANS[0], INFINITY_CONTRACTS[0])),
   infinitySpeed: INFINITY_SPEEDS[0],
   infinityEffectiveDate: "",
 };

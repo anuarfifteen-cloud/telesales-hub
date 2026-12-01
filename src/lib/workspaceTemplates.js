@@ -306,6 +306,29 @@ export function infinityDepositDifference(currentPlan, upgradePlan) {
 /** The only Infinity data quotas a ticket may carry. */
 export const INFINITY_DATA_QUOTAS = [650, 1000, 1500, 2000, 2500, "UNLIMITED"];
 
+/** Quota choices used by a non-contract plan and by a DEVICE add-on. */
+export const INFINITY_DEVICE_QUOTAS = [350, 700, 1100, 1300, 2000, "UNLIMITED"];
+
+/** The quota options offered for the current plan's own contract state. */
+export function infinityCurrentQuotasFor(contract) {
+  return contract === INFINITY_CURRENT_CONTRACTS[0]
+    ? INFINITY_DEVICE_QUOTAS
+    : INFINITY_DATA_QUOTAS;
+}
+
+/** The quota options offered for the upgrade option's contract type. */
+export function infinityUpgradeQuotasFor(contract) {
+  return String(contract || "").toUpperCase() === "DEVICE"
+    ? INFINITY_DEVICE_QUOTAS
+    : INFINITY_DATA_QUOTAS;
+}
+
+/** Keeps a quota selection to one of the options actually offered. */
+export function infinityQuotaWithin(value, options) {
+  const text = String(value ?? "");
+  return options.some((option) => String(option) === text) ? text : String(options[0]);
+}
+
 /** Each plan's official quota, pre-selected when that plan is chosen. */
 export const INFINITY_PLAN_QUOTAS = {
   "Infinity 38": 650,
@@ -325,6 +348,16 @@ export function infinityQuotasFor() {
 /** The quota that belongs to a plan, used as the dropdown's selection. */
 export function infinityDefaultQuotaFor(plan) {
   return INFINITY_PLAN_QUOTAS[plan] ?? INFINITY_DATA_QUOTAS[0];
+}
+
+/** The current plan's default quota, kept valid for its contract state. */
+export function infinityCurrentQuotaFor(plan, contract) {
+  return infinityQuotaWithin(infinityDefaultQuotaFor(plan), infinityCurrentQuotasFor(contract));
+}
+
+/** The upgrade option's default quota, kept valid for its contract type. */
+export function infinityUpgradeQuotaFor(plan, contract) {
+  return infinityQuotaWithin(infinityDefaultQuotaFor(plan), infinityUpgradeQuotasFor(contract));
 }
 
 /** Renders an ISO date (YYYY-MM-DD) as the ticket's DD.MM.YYYY form. */
