@@ -228,9 +228,13 @@ export default function HorseBettingGame({ user, onUserUpdate }) {
               Closes in <span className="text-amber-300 tabular-nums">{formatClock(msUntilNoon(new Date(now)))}</span>{" "}
               · race at 12:00
             </span>
-          ) : (
+          ) : done ? (
             <span className="text-[11px] font-bold text-amber-100">
               Winner: <span className="text-amber-300">{winner?.name}</span>
+            </span>
+          ) : (
+            <span className="text-[11px] font-bold text-amber-100">
+              Betting closed · press Start Race to watch
             </span>
           )}
         </div>
@@ -267,7 +271,7 @@ export default function HorseBettingGame({ user, onUserUpdate }) {
               bet={bet}
               horses={race.horses || []}
               winnerId={winnerId}
-              resultVisible={!open}
+              resultVisible={!open && done}
               busy={busy}
               onCollect={handleCollect}
             />
@@ -278,7 +282,7 @@ export default function HorseBettingGame({ user, onUserUpdate }) {
               bet={bet}
               horses={race.horses || []}
               winnerId={winnerId}
-              resultVisible={!open}
+              resultVisible={!open && done}
               busy={busy}
               onCollect={handleCollect}
             />
@@ -306,8 +310,8 @@ export default function HorseBettingGame({ user, onUserUpdate }) {
 
       <p className="flex items-start gap-1.5 rounded-xl border border-border bg-muted/40 px-2.5 py-2 text-[10px] leading-snug text-muted-foreground">
         <Info className="mt-0.5 h-3 w-3 shrink-0" />
-        Best-effort game: the daily result is generated once and saved, but it is not secret before the
-        race and settlement is not guaranteed to be exactly-once. Admin tools can review any interruption.
+        Best-effort game: the daily result is generated once and saved, and settlement is not guaranteed to be
+        exactly-once. Admin tools can review any interruption.
       </p>
     </div>
   );

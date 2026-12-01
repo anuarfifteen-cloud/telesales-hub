@@ -41,7 +41,11 @@ export default function HorseBetCard({ bet, horses, winnerId, resultVisible, bus
     place > 0 && place <= 3 && reward > 0 && !collected && !pendingClaim && bet.status !== "review_required" && !busy;
 
   const meta = LABELS[bet.status] || LABELS.confirmed;
-  const pill = pendingClaim
+  // Before the race is watched, the card gives nothing away — the saved status
+  // already knows the finishing place, so it stays hidden until the result shows.
+  const pill = !resultVisible
+    ? { text: "Awaiting race", tone: "text-amber-700", bg: "bg-amber-50 border-amber-200" }
+    : pendingClaim
     ? LABELS[bet.status]
     : collected
       ? (LABELS[bet.status] || LABELS.paid)
@@ -105,7 +109,7 @@ export default function HorseBetCard({ bet, horses, winnerId, resultVisible, bus
         </button>
       )}
 
-      {collected && reward > 0 && (
+      {resultVisible && collected && reward > 0 && (
         <p className="mt-2 flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2 py-1.5 text-[11px] font-bold text-emerald-700">
           <CheckCircle2 className="h-3.5 w-3.5" /> {reward} chips added to your balance
         </p>
