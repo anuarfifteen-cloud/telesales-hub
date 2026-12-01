@@ -85,6 +85,10 @@ const DETAILS_TITLES = {
   urgent: "Delivery Details",
 };
 
+const DATE_LABELS = {
+  urgent: "Delivery Date",
+};
+
 /** BCAE Tickets: quick inputs feeding one live, editable ticket template. */
 export default function BcaeTickets() {
   const [category, setCategory] = useState("pickup");
@@ -168,11 +172,11 @@ export default function BcaeTickets() {
           <WorkspaceField label="BCAE Ref">
             <input value={fields.ref} onChange={set("ref")} placeholder="BCAE reference" className={INPUT} />
           </WorkspaceField>
-          <WorkspaceField label="Call Date">
+          <WorkspaceField label={DATE_LABELS[category] || "Call Date"}>
             <DateDotInput
               value={fields.date}
               onChange={(iso) => setFields((prev) => ({ ...prev, date: iso }))}
-              label="Call Date"
+              label={DATE_LABELS[category] || "Call Date"}
             />
           </WorkspaceField>
           <WorkspaceField label={SUB_ID_LABELS[category] || "Sub ID / Order ID"}>
