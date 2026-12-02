@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { CalendarDays, ClipboardList, Briefcase, Coins, UserCircle } from "lucide-react";
 
 const BAR_HEIGHT = 64;
-// The Workspace circle is only slightly raised: it rides 6px above the bar edge
-// and its notch matches the circle's radius, so the two read as nearly level.
-const BUTTON_SIZE = 40;
-const BUTTON_RAISE = 6;
+// The Workspace circle is the bar's anchor: clearly larger than the tabs and
+// still nearly level with the bar, riding just 8px above its top edge.
+const BUTTON_SIZE = 54;
+const BUTTON_RAISE = 8;
 const NOTCH_RADIUS = BUTTON_SIZE / 2;
 const PILL_RADIUS = BAR_HEIGHT / 2;
 
@@ -41,7 +41,7 @@ function barPath(width) {
   ].join(" ");
 }
 
-/** Fixed bottom navigation: pill bar with a nearly level centre Workspace button. */
+/** Fixed bottom navigation: pill bar with a dominant, nearly level centre button. */
 export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 }) {
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(480);
@@ -66,11 +66,15 @@ export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 
         onClick={() => onChange(id)}
         aria-current={isActive ? "page" : undefined}
         className={`relative flex flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 transition-all ${
-          isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+          isActive
+            ? "bg-primary/15 text-primary"
+            : "text-muted-foreground/60 hover:text-muted-foreground/80"
         }`}
       >
-        <Icon className="h-[18px] w-[18px]" />
-        <span className="text-[9px] font-semibold tracking-wide">{label}</span>
+        <Icon className="h-[17px] w-[17px]" strokeWidth={isActive ? 2.4 : 2} />
+        <span className={`text-[9px] tracking-wide ${isActive ? "font-bold" : "font-medium"}`}>
+          {label}
+        </span>
         {id === "profile" && unreadMessageCount > 0 && (
           <span className="absolute right-1.5 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
             {unreadMessageCount}
@@ -104,7 +108,7 @@ export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 
           />
         </svg>
 
-        <div className="relative grid h-full grid-cols-[1fr_1fr_64px_1fr_1fr] items-center px-1">
+        <div className="relative grid h-full grid-cols-[1fr_1fr_66px_1fr_1fr] items-center px-1">
           {LEFT_ITEMS.map(renderItem)}
 
           <button
@@ -118,18 +122,24 @@ export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 
                 top: -BUTTON_RAISE,
                 height: BUTTON_SIZE,
                 width: BUTTON_SIZE,
+                backgroundImage:
+                  "linear-gradient(135deg, #22d3ee 0%, #6366f1 50%, #a855f7 100%)",
               }}
-              className={`absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white ring-2 ring-card transition-transform active:scale-95 ${
+              className={`absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full text-white ring-[3px] ring-card transition-transform active:scale-95 ${
                 workspaceActive
-                  ? "shadow-[0_4px_14px_-2px_rgba(99,102,241,0.65)]"
-                  : "shadow-[0_3px_10px_-3px_rgba(99,102,241,0.5)]"
+                  ? "shadow-[0_10px_24px_-4px_rgba(99,102,241,0.75),0_0_0_4px_rgba(99,102,241,0.18)]"
+                  : "shadow-[0_8px_20px_-4px_rgba(99,102,241,0.6)]"
               }`}
             >
-              <Briefcase className="h-5 w-5" />
+              <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/25 to-transparent" />
+              <Briefcase className="relative h-[24px] w-[24px]" strokeWidth={2.2} />
             </span>
             <span
-              className={`absolute bottom-4 left-1/2 -translate-x-1/2 text-[9px] font-semibold tracking-wide transition-colors ${
-                workspaceActive ? "text-primary" : "text-muted-foreground"
+              style={{ top: BUTTON_SIZE - BUTTON_RAISE + 2 }}
+              className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] tracking-wide transition-colors ${
+                workspaceActive
+                  ? "font-extrabold text-primary drop-shadow-[0_1px_2px_rgba(99,102,241,0.25)]"
+                  : "font-semibold text-foreground/70"
               }`}
             >
               Workspace
