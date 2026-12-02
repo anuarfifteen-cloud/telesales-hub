@@ -12,9 +12,10 @@ import SlotCard from "@/components/booking/SlotCard";
 import DateTab from "@/components/booking/DateTab";
 import MySchedule from "@/components/booking/MySchedule";
 import LiveClock from "@/components/booking/LiveClock";
-import { CalendarDays, ClipboardList, UserCircle, Bell, Settings, ArrowLeft, LogOut, Trash2, Plus, Moon, Clock, Coins, Megaphone, Briefcase } from "lucide-react";
+import { Bell, Settings, ArrowLeft, LogOut, Trash2, Plus, Moon, Clock, Megaphone } from "lucide-react";
 import TokensTab from "./TokensTab";
 import WorkspaceView from "@/components/workspace/WorkspaceView";
+import BottomNav from "@/components/BottomNav";
 import { getStoredTheme, getCachedTheme, applyTheme, applyActiveTheme, THEME_MODE_LOCK } from "@/lib/theme";
 import { syncPublicProfile } from "@/lib/publicProfile";
 import AdminPinModal from "@/components/admin/AdminPinModal";
@@ -1265,45 +1266,12 @@ useEffect(() => {
         message={unlockModal.message} 
       />
 
-      {/* ── FLOATING PILL BOTTOM NAVIGATION ── */}
-      <nav className="fixed bottom-6 left-0 right-0 z-20 flex justify-center pointer-events-none">
-        <div
-          className="pointer-events-auto flex items-center justify-around px-3 py-1.5 rounded-full bg-card/90 border border-border backdrop-blur-xl shadow-lg"
-          style={{
-            width: "90%",
-            maxWidth: "480px",
-          }}
-        >
-          {[
-            { id: "booking", label: "Booking", icon: CalendarDays },
-            { id: "roster", label: "Roster", icon: ClipboardList },
-            { id: "workspace", label: "Workspace", icon: Briefcase },
-            { id: "tokens", label: "Tokens", icon: Coins },
-            { id: "profile", label: "Profile", icon: UserCircle },
-          ].map(({ id, label, icon: Icon }) => {
-            const isActive = activeTab === id;
-            return (
-              <button
-                key={id}
-                onClick={() => setActiveTab(id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-full transition-all ${
-                  isActive
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground"
-                }`}
-              >
-                <Icon className="w-[18px] h-[18px]" />
-                <span className="text-[9px] font-semibold tracking-wide">{label}</span>
-                {id === "profile" && unreadMessageCount > 0 &&
-                  <span className="absolute top-0 right-1.5 min-w-[18px] h-[18px] flex items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full px-1">
-                    {unreadMessageCount}
-                  </span>
-                }
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* ── FLOATING PILL BOTTOM NAVIGATION (notched centre) ── */}
+      <BottomNav
+        activeTab={activeTab}
+        onChange={setActiveTab}
+        unreadMessageCount={unreadMessageCount}
+      />
     </div>
   );
 }

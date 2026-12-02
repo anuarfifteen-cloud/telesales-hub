@@ -3,7 +3,7 @@
 
 export const GUIDE_PRODUCTS = [
   { key: "infinity", label: "Infinity" },
-  { key: "mobi", label: "Mobi / Freedom" },
+  { key: "mobi", label: "Mobi" },
   { key: "easi", label: "Easi" },
   { key: "misc", label: "Misc" },
 ];
