@@ -46,7 +46,7 @@ export const GUIDE = {
             ],
           },
         ],
-        links: [{ label: "Eligibility Check Form", url: ELIGIBILITY_FORM }],
+        links: [{ label: "Eligibility (BDCB) Check Form", url: ELIGIBILITY_FORM }],
         steps: [
           "Get customer details, IC front and back, picture of holding IC, installation address, email, and map locations.",
           "Check BDCB using customer IC on BDCB Google Sheets.",
@@ -211,7 +211,7 @@ export const GUIDE = {
             ],
           },
         ],
-        links: [{ label: "Eligibility Check Form", url: ELIGIBILITY_FORM }],
+        links: [{ label: "Eligibility (BDCB) Check Form", url: ELIGIBILITY_FORM }],
         steps: [
           "Check '1 IC 1 RTO device' first.",
           "Confirm the customer is an existing Mobi user of at least 1 year.",
@@ -231,19 +231,44 @@ export const GUIDE = {
         label: "Easi Registration",
         reference: [
           {
-            title: "Easi Registration",
+            title: "Easi Registration (Standard Telesales)",
             items: [
-              "Check that ID documents are not expired.",
-              "A $5 recharge card is sold per SP, with a photo (gmbr) taken for reference.",
+              "Check the IC expiry date for a local customer, or a valid Brunei IC / valid Passport for a foreigner.",
+              "Proceed with the order via Order Portal.",
+              "Proceed with delivery via Jira.",
+              "No recharge card is issued on a standard telesales call.",
             ],
           },
         ],
         links: [],
         steps: [
-          "Check that the ID documents are not expired.",
-          "Sell the $5 recharge card per SP.",
-          "Take a photo (gmbr) of the recharge card for reference.",
+          "Check the IC expiry date (local customer).",
+          "For a foreigner, confirm a valid Brunei IC or valid Passport.",
+          "Proceed with the order via Order Portal.",
+          "Proceed with delivery via Jira.",
         ],
+        // Pop-up / roadshow registrations hand over a free card instead of a call flow.
+        byMode: {
+          popup: {
+            reference: [
+              {
+                title: "Easi Registration (Pop-Up / Roadshow)",
+                items: [
+                  "Check the IC expiry date for a local customer, or a valid Brunei IC / valid Passport for a foreigner.",
+                  "Create the profile and service account in CRM for activation.",
+                  "The $5 recharge card is free: take a photo of the card to give to the customer.",
+                ],
+              },
+            ],
+            steps: [
+              "Check the IC expiry date (local customer).",
+              "For a foreigner, confirm a valid Brunei IC or valid Passport.",
+              "Create the profile in CRM.",
+              "Create the service account in CRM for activation.",
+              "Give the free $5 recharge card and take a photo of it for the customer.",
+            ],
+          },
+        },
       },
     ],
   },
@@ -285,10 +310,9 @@ export const EVENT_RULES = {
   popup: {
     title: "Pop-Up / Roadshow",
     items: [
-      "Complete the eligibility check form before registering.",
       "Collect the same documents and CRM notes as a standard registration.",
+      "Complete the eligibility check form listed in the reference card first, when the product has one.",
     ],
-    links: [{ label: "Eligibility Check Form", url: ELIGIBILITY_FORM }],
   },
   carnival: {
     title: "DST Carnival",

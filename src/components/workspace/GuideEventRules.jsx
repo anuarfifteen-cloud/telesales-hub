@@ -1,4 +1,4 @@
-import { CalendarDays, ExternalLink, MapPin } from "lucide-react";
+import { CalendarDays, MapPin } from "lucide-react";
 import { EVENT_RULES } from "@/lib/registrationGuide";
 import { CARD } from "./workspaceStyles";
 
@@ -72,19 +72,6 @@ export default function GuideEventRules({ mode }) {
           ))}
         </div>
       )}
-
-      {rules.links?.map((link) => (
-        <a
-          key={link.url}
-          href={link.url}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-2.5 inline-flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-secondary px-3 py-2.5 text-[11px] font-black uppercase tracking-[0.06em] text-secondary-foreground transition hover:border-primary/50"
-        >
-          {link.label}
-          <ExternalLink className="h-3.5 w-3.5 flex-shrink-0" />
-        </a>
-      ))}
     </div>
   );
 }

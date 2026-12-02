@@ -18,7 +18,9 @@ export default function RegistrationGuide() {
 
   const scenarios = GUIDE[product].scenarios;
   const active = scenarios.find((item) => item.key === scenario) || scenarios[0];
-  const key = `${product}:${active.key}`;
+  // A scenario may differ per event mode (Easi hands out a free card only at events).
+  const variant = active.byMode?.[mode] || active;
+  const key = active.byMode ? `${product}:${active.key}:${mode}` : `${product}:${active.key}`;
   const checked = done[key] || [];
 
   const chooseProduct = (next) => {
@@ -76,10 +78,10 @@ export default function RegistrationGuide() {
 
       <GuideEventRules mode={mode} />
 
-      <ScenarioReference blocks={active.reference} links={active.links} />
+      <ScenarioReference blocks={variant.reference} links={variant.links} />
 
       <RegistrationChecklist
-        steps={active.steps}
+        steps={variant.steps}
         checked={checked}
         onToggle={toggleStep}
         onClear={resetSteps}
