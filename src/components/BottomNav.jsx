@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { CalendarDays, ClipboardList, Briefcase, Coins, UserCircle } from "lucide-react";
 
 const BAR_HEIGHT = 64;
-const NOTCH_RADIUS = 34;
+// The Workspace circle is only slightly raised: it rides 6px above the bar edge
+// and its notch matches the circle's radius, so the two read as nearly level.
+const BUTTON_SIZE = 40;
+const BUTTON_RAISE = 6;
+const NOTCH_RADIUS = BUTTON_SIZE / 2;
 const PILL_RADIUS = BAR_HEIGHT / 2;
-const BUTTON_SIZE = 60;
-// The Workspace button is lifted so it rides above the notch, half clear of the bar.
-const BUTTON_LIFT = -(BUTTON_SIZE / 2) - 2;
 
 const LEFT_ITEMS = [
   { id: "booking", label: "Booking", icon: CalendarDays },
@@ -18,7 +19,7 @@ const RIGHT_ITEMS = [
   { id: "profile", label: "Profile", icon: UserCircle },
 ];
 
-/** The bar outline: a pill whose top edge dips into a smooth central notch. */
+/** The bar outline: a pill with a gentle central dip where the button sits. */
 function barPath(width) {
   const w = Math.max(width, 280);
   const r = PILL_RADIUS;
@@ -40,19 +41,12 @@ function barPath(width) {
   ].join(" ");
 }
 
-/** Just the notch arc, stroked on its own so the cutout can carry a soft glow. */
-function notchPath(width) {
-  const w = Math.max(width, 280);
-  const cx = w / 2;
-  return `M ${cx - NOTCH_RADIUS} 0 A ${NOTCH_RADIUS} ${NOTCH_RADIUS} 0 0 0 ${cx + NOTCH_RADIUS} 0`;
-}
-
-/** Fixed bottom navigation: floating pill with a notched centre Workspace button. */
+/** Fixed bottom navigation: pill bar with a nearly level centre Workspace button. */
 export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 }) {
   const wrapRef = useRef(null);
   const [width, setWidth] = useState(480);
 
-  // The notch must stay circular at every width, so the path is measured, not stretched.
+  // The dip must stay circular at every width, so the path is measured, not stretched.
   useEffect(() => {
     const node = wrapRef.current;
     if (!node) return;
@@ -86,6 +80,8 @@ export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 
     );
   };
 
+  const workspaceActive = activeTab === "workspace";
+
   return (
     <nav className="pointer-events-none fixed bottom-6 left-0 right-0 z-20 flex justify-center px-3">
       <div
@@ -97,7 +93,7 @@ export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 
           className="absolute inset-0 h-full w-full"
           viewBox={`0 0 ${width} ${BAR_HEIGHT}`}
           aria-hidden="true"
-          style={{ filter: "drop-shadow(0 10px 22px rgba(15, 23, 42, 0.16))" }}
+          style={{ filter: "drop-shadow(0 6px 18px rgba(15, 23, 42, 0.10))" }}
         >
           <path
             d={barPath(width)}
@@ -106,37 +102,42 @@ export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 
             stroke="hsl(var(--border))"
             strokeWidth="1"
           />
-          <path
-            d={notchPath(width)}
-            fill="none"
-            stroke="hsl(var(--primary))"
-            strokeOpacity="0.45"
-            strokeWidth="2"
-            strokeLinecap="round"
-            style={{ filter: "drop-shadow(0 0 6px hsl(var(--primary) / 0.55))" }}
-          />
         </svg>
 
-        <div className="relative grid h-full grid-cols-[1fr_1fr_76px_1fr_1fr] items-center px-1">
+        <div className="relative grid h-full grid-cols-[1fr_1fr_64px_1fr_1fr] items-center px-1">
           {LEFT_ITEMS.map(renderItem)}
-          <div aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => onChange("workspace")}
+            aria-current={workspaceActive ? "page" : undefined}
+            className="relative h-full w-full rounded-full focus-visible:outline-none"
+          >
+            <span
+              style={{
+                top: -BUTTON_RAISE,
+                height: BUTTON_SIZE,
+                width: BUTTON_SIZE,
+              }}
+              className={`absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white ring-2 ring-card transition-transform active:scale-95 ${
+                workspaceActive
+                  ? "shadow-[0_4px_14px_-2px_rgba(99,102,241,0.65)]"
+                  : "shadow-[0_3px_10px_-3px_rgba(99,102,241,0.5)]"
+              }`}
+            >
+              <Briefcase className="h-5 w-5" />
+            </span>
+            <span
+              className={`absolute bottom-4 left-1/2 -translate-x-1/2 text-[9px] font-semibold tracking-wide transition-colors ${
+                workspaceActive ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              Workspace
+            </span>
+          </button>
+
           {RIGHT_ITEMS.map(renderItem)}
         </div>
-
-        <button
-          type="button"
-          onClick={() => onChange("workspace")}
-          aria-label="Workspace"
-          aria-current={activeTab === "workspace" ? "page" : undefined}
-          style={{ top: BUTTON_LIFT, height: BUTTON_SIZE, width: BUTTON_SIZE }}
-          className={`absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-purple-600 text-white ring-4 ring-card transition-transform active:scale-95 ${
-            activeTab === "workspace"
-              ? "shadow-[0_12px_28px_-6px_rgba(99,102,241,0.85),0_0_0_3px_rgba(129,140,248,0.35)]"
-              : "shadow-[0_10px_22px_-8px_rgba(99,102,241,0.7)]"
-          }`}
-        >
-          <Briefcase className="h-6 w-6" />
-        </button>
       </div>
     </nav>
   );
