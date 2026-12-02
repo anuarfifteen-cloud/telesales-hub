@@ -12,6 +12,7 @@ import {
 } from "@/lib/derbyMonth";
 import DerbyMonthHeader from "./DerbyMonthHeader";
 import DerbyRewardBanner from "./DerbyRewardBanner";
+import DerbyPrizePodium from "./DerbyPrizePodium";
 import DerbyStandings from "./DerbyStandings";
 import SeasonHistoryDrawer from "./SeasonHistoryDrawer";
 
@@ -112,6 +113,8 @@ export default function DerbyLeaderboard({ user, onUserUpdate }) {
           onClaim={handleClaim}
         />
       )}
+
+      <DerbyPrizePodium />
 
       <DerbyStandings
         rows={rows}
