@@ -3,9 +3,9 @@ import { CalendarDays, ClipboardList, Briefcase, Coins, UserCircle } from "lucid
 
 const BAR_HEIGHT = 64;
 // The Workspace circle is the bar's anchor: clearly larger than the tabs and
-// still nearly level with the bar, riding just 8px above its top edge.
+// modestly raised above the bar, with its label travelling with it.
 const BUTTON_SIZE = 54;
-const BUTTON_RAISE = 8;
+const BUTTON_RAISE = 14;
 const NOTCH_RADIUS = BUTTON_SIZE / 2;
 const PILL_RADIUS = BAR_HEIGHT / 2;
 
@@ -122,13 +122,9 @@ export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 
                 top: -BUTTON_RAISE,
                 height: BUTTON_SIZE,
                 width: BUTTON_SIZE,
-                backgroundImage:
-                  "linear-gradient(135deg, #22d3ee 0%, #6366f1 50%, #a855f7 100%)",
               }}
-              className={`absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full text-white ring-[3px] ring-card transition-transform active:scale-95 ${
-                workspaceActive
-                  ? "shadow-[0_10px_24px_-4px_rgba(99,102,241,0.75),0_0_0_4px_rgba(99,102,241,0.18)]"
-                  : "shadow-[0_8px_20px_-4px_rgba(99,102,241,0.6)]"
+              className={`ws-nav-button absolute left-1/2 flex -translate-x-1/2 items-center justify-center rounded-full text-white ring-[3px] ring-card transition-transform active:scale-95 ${
+                workspaceActive ? "ws-nav-button-active" : ""
               }`}
             >
               <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/25 to-transparent" />
@@ -138,7 +134,7 @@ export default function BottomNav({ activeTab, onChange, unreadMessageCount = 0 
               style={{ top: BUTTON_SIZE - BUTTON_RAISE + 2 }}
               className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] tracking-wide transition-colors ${
                 workspaceActive
-                  ? "font-extrabold text-primary drop-shadow-[0_1px_2px_rgba(99,102,241,0.25)]"
+                  ? "font-extrabold text-primary"
                   : "font-semibold text-foreground/70"
               }`}
             >
