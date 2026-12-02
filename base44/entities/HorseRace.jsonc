@@ -30,6 +30,10 @@
       "type": "string",
       "description": "The day's precomputed winning horse id, drawn with equal probability for all six runners regardless of odds. Generated when the day's record is created and reused by every player and every replay."
     },
+    "finish_times": {
+      "type": "object",
+      "description": "Race clock for the day, keyed by horse id: seconds taken to finish (e.g. {\"h3\": 74.28, \"h1\": 74.91}). Drawn once when the result is saved, strictly increasing from 1st to 6th, and reused by every replay so the results list and the track pacing never change. Races saved before this field existed derive the same times from race_date."
+    },
     "result_saved_at": {
       "type": "string",
       "description": "ISO timestamp the day's result was generated and stored."

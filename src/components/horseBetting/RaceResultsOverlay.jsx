@@ -20,8 +20,8 @@ const PLACE_BADGE = [
  * summary, and the replay control. Points and chips come from the same config
  * the season uses.
  */
-export default function RaceResultsOverlay({ horses, winnerId, bet, raceDate, onReplay }) {
-  const rows = raceResults(horses, winnerId);
+export default function RaceResultsOverlay({ horses, winnerId, bet, raceDate, times, onReplay }) {
+  const rows = raceResults(horses, winnerId, { raceDate, times });
   const mine = bet ? rows.find((row) => row.id === bet.horse_id) || null : null;
   const place = mine?.place || 0;
   const points = place ? pointsForPlace(place) : 0;

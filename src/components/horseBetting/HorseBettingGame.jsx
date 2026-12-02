@@ -253,6 +253,7 @@ export default function HorseBettingGame({ user, onUserUpdate }) {
               ) : null
             }
             raceDate={race.race_date}
+            times={race.finish_times}
             onFinish={() => {
               setRunning(false);
               setDoneDay(race.race_date);

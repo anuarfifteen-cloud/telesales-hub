@@ -12,7 +12,7 @@ import {
   STAKE_OPTIONS,
   todayKey,
 } from "@/lib/horseRacing";
-import { placeOf } from "@/lib/derbyFinish";
+import { placeOf, timesForRace } from "@/lib/derbyFinish";
 
 /**
  * Daily Horse Racing data operations.
@@ -49,12 +49,16 @@ export async function loadTodayRace() {
 
   if (!isRaceDue()) return board;
 
+  const winnerId = seededWinnerId(raceDate);
+
   try {
     await base44.entities.HorseRace.create({
       race_date: raceDate,
       status: "betting",
       horses: board.horses,
-      winning_horse_id: seededWinnerId(raceDate),
+      winning_horse_id: winnerId,
+      // Drawn once with the result, so every replay shows the same clock.
+      finish_times: timesForRace(board.horses, winnerId, raceDate),
       result_saved_at: new Date().toISOString(),
     });
   } catch {

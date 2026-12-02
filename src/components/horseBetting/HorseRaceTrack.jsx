@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { RACE_DURATION_MS } from "@/lib/horseRacing";
 import {
@@ -10,7 +10,7 @@ import {
   unlockRaceAudio,
 } from "@/lib/raceAudio";
 import { DUST_PUFF } from "@/lib/derbyArt";
-import { paceFor as paceOf, phaseFor } from "@/lib/derbyFinish";
+import { pacesFor, phaseFor, timesForRace } from "@/lib/derbyFinish";
 import RacerSprite from "./RacerSprite";
 import RaceResultsOverlay from "./RaceResultsOverlay";
 import RaceScenery, { SCENE_H, DIRT_TOP } from "./RaceScenery";
@@ -39,11 +39,17 @@ const FEET_Y = 136;
 const LANE_GAP = 36;
 const BASE_W = 76;
 
-// Shared with the roster and the bet card, so the order on screen, the places
-// shown after the race and the drawn race all come from the same numbers.
-const paceFor = paceOf;
-
-export default function HorseRaceTrack({ horses = [], winnerId, running, onFinish, onReplay, preRace, bet, raceDate }) {
+export default function HorseRaceTrack({
+  horses = [],
+  winnerId,
+  running,
+  onFinish,
+  onReplay,
+  preRace,
+  bet,
+  raceDate,
+  times,
+}) {
   const [t, setT] = useState(0);
   const [gait, setGait] = useState(0);
   const [width, setWidth] = useState(360);
@@ -60,6 +66,14 @@ export default function HorseRaceTrack({ horses = [], winnerId, running, onFinis
 
   const [audioMuted, setAudioMuted] = useState(isRaceAudioMuted());
   useEffect(() => subscribeRaceAudioMute(setAudioMuted), []);
+
+  // The day's own clock decides how the field is drawn: the winner covers the
+  // full distance and every other runner finishes as far back as its saved
+  // time says, so the pacing varies race to race but the order never changes.
+  const paces = useMemo(() => {
+    const clock = timesForRace(horses, winnerId, raceDate, times);
+    return pacesFor(horses, winnerId, clock);
+  }, [horses, winnerId, raceDate, times]);
 
   // Browsers only play audio after a gesture, so the score unlocks on the first
   // interaction and then follows the race on its own.
@@ -160,10 +174,15 @@ export default function HorseRaceTrack({ horses = [], winnerId, running, onFinis
             {/* runners */}
             {horses.map((h, i) => {
               const isWinner = h.id === winnerId;
-              const pace = paceFor(h.id);
+              const pace = paces[h.id] ?? 1;
+              // A runner on the winner's heels barely sways, so a close finish
+              // never lets it drift past the horse that actually won.
               const wobble =
-                Math.sin(t * 7.2 + phaseFor(h.id)) * 0.03 * Math.sin(Math.PI * Math.min(1, t * 1.1));
-              const prog = isWinner ? t : Math.max(0, Math.min(0.97, t * pace + wobble));
+                Math.sin(t * 7.2 + phaseFor(h.id)) *
+                0.03 *
+                Math.sin(Math.PI * Math.min(1, t * 1.1)) *
+                Math.min(1, (1 - pace) * 18);
+              const prog = isWinner ? t : Math.max(0, Math.min(0.995, t * pace + wobble));
 
               // Every runner is drawn at exactly the same size — no lane-based
               // perspective scaling, so the field reads as one 1:1 scale.
@@ -267,6 +286,7 @@ export default function HorseRaceTrack({ horses = [], winnerId, running, onFinis
                 winnerId={winnerId}
                 bet={bet}
                 raceDate={raceDate}
+                times={times}
                 onReplay={onReplay}
               />
             )}
