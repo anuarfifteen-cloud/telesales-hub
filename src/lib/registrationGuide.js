@@ -1,0 +1,314 @@
+// Static Registration Guide content for the Workspace tab.
+// Pure reference data: no records, no integrations, no network calls.
+
+export const GUIDE_PRODUCTS = [
+  { key: "infinity", label: "Infinity" },
+  { key: "mobi", label: "Mobi" },
+  { key: "easi", label: "Easi" },
+  { key: "misc", label: "Misc" },
+];
+
+export const EVENT_MODES = [
+  { key: "standard", label: "Standard Telesales" },
+  { key: "popup", label: "Pop-Up / Roadshow" },
+  { key: "carnival", label: "DST Carnival" },
+];
+
+/** Carnival identity, shown only while that event mode is selected. */
+export const CARNIVAL = { dates: "3–6 Dec 2026", venue: "The Mall Gadong" };
+
+const ELIGIBILITY_FORM = "https://online.forms.app/dstmarketing/eligibility-check-otherproduct";
+const PORT_IN_FORM = "https://dstonlineforms.forms.app/portin-extrarewards";
+const BUNDLE_FORM = "https://dst.com.bn/bundle-plan/";
+
+/** Product → scenarios. Every scenario carries its reference cards and checklist. */
+export const GUIDE = {
+  infinity: {
+    scenarios: [
+      {
+        key: "new",
+        label: "New Registration",
+        reference: [
+          {
+            title: "Before Registration",
+            items: [
+              "Personal BDCB check in Google Sheets and blacklist check in CRM.",
+              "Pop-up / roadshow: complete the eligibility check form first.",
+              "IC front and back, contact number, selfie, email, installation address and map location.",
+            ],
+          },
+          {
+            title: "After Registration (CRM)",
+            items: [
+              "Notes on the sales channel (16888, outbound, and so on).",
+              "Customer location and contact: email and contact number.",
+              "BDCB check notes.",
+            ],
+          },
+        ],
+        links: [{ label: "Eligibility Check Form", url: ELIGIBILITY_FORM }],
+        steps: [
+          "Get customer details, IC front and back, picture of holding IC, installation address, email, and map locations.",
+          "Check BDCB using customer IC on BDCB Google Sheets.",
+          "Create order using order portal.",
+          "Create notes, sales noted including sales channel, order details, sales agent and date.",
+          "Put BDCB status notes.",
+          "Put map location link on CRM notes.",
+        ],
+      },
+      {
+        key: "port_in",
+        label: "[PORT IN]",
+        reference: [
+          {
+            title: "Port In Extras",
+            items: [
+              "Extra data reward of 100 / 120 / 200GB for 6 months only.",
+              "Verify the previous telco has no contract and no outstanding balance.",
+              "Transfer of ownership is allowed when the previous owner's IC, the new owner's IC and all required verification documents are provided.",
+              "Fill the post-registration form after the port in is completed.",
+            ],
+          },
+        ],
+        links: [{ label: "Port In Extra Rewards Form", url: PORT_IN_FORM }],
+        steps: [
+          "Verify the previous telco has no contract and no outstanding balance.",
+          "Collect the previous owner's IC, the new owner's IC and all required verification documents for a transfer of ownership.",
+          "Complete the port in registration.",
+          "Fill the port in extra rewards form.",
+          "Note the extra data reward (100 / 120 / 200GB, 6 months only) in CRM.",
+        ],
+      },
+      {
+        key: "combo",
+        label: "[COMBO]",
+        reference: [
+          {
+            title: "Infinity + Mobi Combo",
+            items: [
+              "Combo plans get basic data, not the supersized standalone Infinity data.",
+              "Explicitly mention and confirm the Infinity data included in the bundle combo.",
+              "Check whether the existing Infinity / Mobi lines are under contract.",
+              "Assist with the Mobi registration when the customer has no Mobi line.",
+              "Fill the bundle plan form.",
+            ],
+          },
+        ],
+        links: [{ label: "Bundle Plan", url: BUNDLE_FORM }],
+        steps: [
+          "Check whether the existing Infinity / Mobi lines are under contract.",
+          "Confirm the Infinity data included in the bundle combo with the customer.",
+          "Explain that combo plans get basic data, not the supersized standalone data.",
+          "Assist with the Mobi registration when there is no Mobi line.",
+          "Fill the bundle plan form.",
+          "Note the combo details in CRM.",
+        ],
+      },
+    ],
+  },
+
+  mobi: {
+    scenarios: [
+      {
+        key: "new",
+        label: "New Registration",
+        reference: [
+          {
+            title: "Registration [NEW]",
+            items: ["IC front and back.", "Selfie.", "Email.", "Address."],
+          },
+        ],
+        links: [],
+        steps: [
+          "Collect IC front and back.",
+          "Take the selfie.",
+          "Record the email.",
+          "Record the address.",
+        ],
+      },
+      {
+        key: "combo",
+        label: "[COMBO]",
+        reference: [
+          {
+            title: "Mobi + Infinity Combo",
+            items: [
+              "Check the existing Infinity / Mobi contract status.",
+              "Infinity and Mobi get basic data, not the supersized data.",
+              "Confirm the Infinity data for the bundle combo.",
+              "Assist with the Mobi registration when there is no line.",
+              "Fill the bundle plan form.",
+            ],
+          },
+        ],
+        links: [{ label: "Bundle Plan", url: BUNDLE_FORM }],
+        steps: [
+          "Check the existing Infinity / Mobi contract status.",
+          "Explain that Infinity and Mobi get basic data, not the supersized data.",
+          "Confirm the Infinity data for the bundle combo with the customer.",
+          "Assist with the Mobi registration when there is no line.",
+          "Fill the bundle plan form.",
+        ],
+      },
+      {
+        key: "switch",
+        label: "[SWITCH] / [PORT IN]",
+        reference: [
+          {
+            title: "Switch / Port In Extras",
+            items: [
+              "Supersized + 2GB extra data reward for 12 months only.",
+              "Check the previous telco has no contract and no outstanding balance.",
+              "Transfer of ownership is allowed when the previous owner's IC, the new owner's IC and all verification documents are provided.",
+              "Fill the port in extra rewards form after registration.",
+            ],
+          },
+        ],
+        links: [{ label: "Port In Extra Rewards Form", url: PORT_IN_FORM }],
+        steps: [
+          "Check the previous telco has no contract and no outstanding balance.",
+          "Collect the previous owner's IC, the new owner's IC and all verification documents for a transfer of ownership.",
+          "Complete the switch / port in registration.",
+          "Fill the port in extra rewards form after registration.",
+          "Note the supersized + 2GB extra data reward (12 months only) in CRM.",
+        ],
+      },
+      {
+        key: "duo",
+        label: "[DUO]",
+        reference: [
+          {
+            title: "Mobi Duo",
+            items: [
+              "Standard registration applies.",
+              "Check whether the existing pair is under contract.",
+              "Per-line discount: $3 for M18, $5 for M30, $10 for M50.",
+              "Basic data only, with a 2-year contract.",
+            ],
+          },
+        ],
+        links: [],
+        steps: [
+          "Complete the standard registration.",
+          "Check whether the existing pair is under contract.",
+          "Mention the per-line discount ($3 M18 / $5 M30 / $10 M50).",
+          "Confirm basic data only with a 2-year contract.",
+        ],
+      },
+      {
+        key: "rto",
+        label: "[RTO]",
+        reference: [
+          {
+            title: "RTO Device",
+            items: [
+              "Check '1 IC 1 RTO device' first.",
+              "Minimum 1-year existing Mobi user.",
+              "24-month contract.",
+              "BDCB checking applies.",
+              "At a pop-up / roadshow, use the eligibility check form.",
+              "Bill Cycle 1 is charged every 3rd week of the month; Bill Cycles 8, 16 and 23 are charged every 4th week of the month.",
+            ],
+          },
+        ],
+        links: [{ label: "Eligibility Check Form", url: ELIGIBILITY_FORM }],
+        steps: [
+          "Check '1 IC 1 RTO device' first.",
+          "Confirm the customer is an existing Mobi user of at least 1 year.",
+          "Run the BDCB check.",
+          "Prepare the 24-month contract.",
+          "At a pop-up / roadshow, complete the eligibility check form.",
+          "Explain the bill cycle: Bill Cycle 1 every 3rd week, Bill Cycles 8 / 16 / 23 every 4th week.",
+        ],
+      },
+    ],
+  },
+
+  easi: {
+    scenarios: [
+      {
+        key: "registration",
+        label: "Easi Registration",
+        reference: [
+          {
+            title: "Easi Registration",
+            items: [
+              "Check that ID documents are not expired.",
+              "A $5 recharge card is sold per SP, with a photo (gmbr) taken for reference.",
+            ],
+          },
+        ],
+        links: [],
+        steps: [
+          "Check that the ID documents are not expired.",
+          "Sell the $5 recharge card per SP.",
+          "Take a photo (gmbr) of the recharge card for reference.",
+        ],
+      },
+    ],
+  },
+
+  misc: {
+    scenarios: [
+      {
+        key: "voucher",
+        label: "Voucher Reference",
+        reference: [
+          {
+            title: "Voucher Eligibility",
+            items: [
+              "Mobi 30 and above.",
+              "Freedom 48 and above.",
+              "Infinity 38 and above.",
+              "Confirm the contract, New vs Existing status and event eligibility before issuing.",
+            ],
+          },
+        ],
+        links: [],
+        steps: [
+          "Confirm the plan meets the voucher tier (Mobi 30+, Freedom 48+, Infinity 38+).",
+          "Check the contract status.",
+          "Confirm New vs Existing line.",
+          "Confirm the event eligibility.",
+        ],
+      },
+    ],
+  },
+};
+
+/** Event-specific rules, shown separately from the scenario reference. */
+export const EVENT_RULES = {
+  standard: {
+    title: "Standard Telesales",
+    items: ["No event-specific rules. Follow the scenario reference and checklist below."],
+  },
+  popup: {
+    title: "Pop-Up / Roadshow",
+    items: [
+      "Complete the eligibility check form before registering.",
+      "Collect the same documents and CRM notes as a standard registration.",
+    ],
+    links: [{ label: "Eligibility Check Form", url: ELIGIBILITY_FORM }],
+  },
+  carnival: {
+    title: "DST Carnival",
+    dates: CARNIVAL.dates,
+    venue: CARNIVAL.venue,
+    groups: [
+      {
+        title: "Prepaid",
+        items: ["New Easi / Switch.", "One-time 8GB add-on.", "Free $5 recharge card.", "Lucky draw."],
+      },
+      {
+        title: "Postpaid",
+        items: [
+          "New / Port-In.",
+          "Mobi Duo, RTO, Combo MD-PL.",
+          "Aman Power $99 with a minimum 12-month contract.",
+          "Shopping Voucher eligibility matrix applies.",
+        ],
+      },
+    ],
+    flow: ["Registration & Payment", "DST Identifiers & Issue Slip", "AP Booth / Lucky Draw Booth"],
+  },
+};

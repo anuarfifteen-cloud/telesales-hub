@@ -1,15 +1,17 @@
 import { useState } from "react";
-import { NotebookPen, Ticket } from "lucide-react";
+import { ClipboardList, NotebookPen, Ticket } from "lucide-react";
 import CrmNoteBuilder from "./CrmNoteBuilder";
 import BcaeTickets from "./BcaeTickets";
+import RegistrationGuide from "./RegistrationGuide";
 import { PILL_ACTIVE, PILL_IDLE } from "./workspaceStyles";
 
 const TABS = [
   { key: "crm", label: "CRM Notes", icon: NotebookPen },
   { key: "bcae", label: "BCAE Tickets", icon: Ticket },
+  { key: "guide", label: "Registration Guide", icon: ClipboardList },
 ];
 
-/** Workspace tab: its own two-tab header in place of the Tokens pills. */
+/** Workspace tab: its own sub-tab header in place of the Tokens pills. */
 export default function WorkspaceView() {
   const [tab, setTab] = useState("crm");
 
@@ -25,7 +27,7 @@ export default function WorkspaceView() {
                 type="button"
                 onClick={() => setTab(key)}
                 aria-pressed={isActive}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-[11px] font-extrabold transition active:scale-[0.98] ${
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-center text-[10px] font-extrabold leading-tight transition active:scale-[0.98] sm:text-[11px] ${
                   isActive ? PILL_ACTIVE : PILL_IDLE
                 }`}
               >
@@ -37,7 +39,9 @@ export default function WorkspaceView() {
         </div>
       </div>
 
-      {tab === "crm" ? <CrmNoteBuilder /> : <BcaeTickets />}
+      {tab === "crm" && <CrmNoteBuilder />}
+      {tab === "bcae" && <BcaeTickets />}
+      {tab === "guide" && <RegistrationGuide />}
     </div>
   );
 }

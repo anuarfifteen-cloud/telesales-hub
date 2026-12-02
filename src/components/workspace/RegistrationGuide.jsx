@@ -1,0 +1,90 @@
+import { useState } from "react";
+import { EVENT_MODES, GUIDE, GUIDE_PRODUCTS } from "@/lib/registrationGuide";
+import WorkspacePills from "./WorkspacePills";
+import GuideEventRules from "./GuideEventRules";
+import ScenarioReference from "./ScenarioReference";
+import RegistrationChecklist from "./RegistrationChecklist";
+import { CARD } from "./workspaceStyles";
+
+const CARD_TITLE = "mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground";
+
+/** Registration Guide: product, scenario and event mode pickers over a local checklist. */
+export default function RegistrationGuide() {
+  const [product, setProduct] = useState("infinity");
+  const [scenario, setScenario] = useState("new");
+  const [mode, setMode] = useState("standard");
+  // Completion is kept per product + scenario, so switching never loses progress.
+  const [done, setDone] = useState({});
+
+  const scenarios = GUIDE[product].scenarios;
+  const active = scenarios.find((item) => item.key === scenario) || scenarios[0];
+  const key = `${product}:${active.key}`;
+  const checked = done[key] || [];
+
+  const chooseProduct = (next) => {
+    setProduct(next);
+    setScenario(GUIDE[next].scenarios[0].key);
+  };
+
+  const toggleStep = (index) =>
+    setDone((prev) => {
+      const current = prev[key] || [];
+      return {
+        ...prev,
+        [key]: current.includes(index)
+          ? current.filter((item) => item !== index)
+          : [...current, index],
+      };
+    });
+
+  // Clear and Complete Registration both reset only the checklist on screen.
+  const resetSteps = () => setDone((prev) => ({ ...prev, [key]: [] }));
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className={CARD}>
+        <p className={CARD_TITLE}>Product</p>
+        <WorkspacePills
+          options={GUIDE_PRODUCTS}
+          value={product}
+          onChange={chooseProduct}
+          className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+        />
+
+        {scenarios.length > 1 && (
+          <div className="mt-3 border-t border-border pt-3">
+            <p className={CARD_TITLE}>Scenario</p>
+            <WorkspacePills
+              options={scenarios.map(({ key: optionKey, label }) => ({ key: optionKey, label }))}
+              value={active.key}
+              onChange={setScenario}
+              className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+            />
+          </div>
+        )}
+
+        <div className="mt-3 border-t border-border pt-3">
+          <p className={CARD_TITLE}>Event Mode</p>
+          <WorkspacePills
+            options={EVENT_MODES}
+            value={mode}
+            onChange={setMode}
+            className="grid grid-cols-1 gap-1.5 sm:grid-cols-3"
+          />
+        </div>
+      </div>
+
+      <GuideEventRules mode={mode} />
+
+      <ScenarioReference blocks={active.reference} links={active.links} />
+
+      <RegistrationChecklist
+        steps={active.steps}
+        checked={checked}
+        onToggle={toggleStep}
+        onClear={resetSteps}
+        onComplete={resetSteps}
+      />
+    </div>
+  );
+}
