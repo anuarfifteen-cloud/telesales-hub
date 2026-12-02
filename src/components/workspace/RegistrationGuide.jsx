@@ -16,16 +16,29 @@ export default function RegistrationGuide() {
   // Completion is kept per product + scenario, so switching never loses progress.
   const [done, setDone] = useState({});
 
-  const scenarios = GUIDE[product].scenarios;
+  const allScenarios = GUIDE[product].scenarios;
+  // RTO is an in-store device flow, so it never appears for remote standard telesales.
+  const scenarios =
+    mode === "standard" ? allScenarios.filter((item) => item.key !== "rto") : allScenarios;
   const active = scenarios.find((item) => item.key === scenario) || scenarios[0];
-  // A scenario may differ per event mode (Easi hands out a free card only at events).
-  const variant = active.byMode?.[mode] || active;
+  // A scenario may differ per event mode (wording, and Easi's free event card).
+  const variant = { ...active, ...(active.byMode?.[mode] || {}) };
   const key = active.byMode ? `${product}:${active.key}:${mode}` : `${product}:${active.key}`;
   const checked = done[key] || [];
 
   const chooseProduct = (next) => {
     setProduct(next);
     setScenario(GUIDE[next].scenarios[0].key);
+  };
+
+  // Leaving a mode can never strand a hidden scenario as the selection.
+  const chooseMode = (next) => {
+    setMode(next);
+    const allowed =
+      next === "standard"
+        ? allScenarios.filter((item) => item.key !== "rto")
+        : allScenarios;
+    if (!allowed.some((item) => item.key === scenario)) setScenario(allowed[0].key);
   };
 
   const toggleStep = (index) =>
@@ -45,13 +58,23 @@ export default function RegistrationGuide() {
   return (
     <div className="flex flex-col gap-3">
       <div className={CARD}>
-        <p className={CARD_TITLE}>Product</p>
+        <p className={CARD_TITLE}>Event Mode</p>
         <WorkspacePills
-          options={GUIDE_PRODUCTS}
-          value={product}
-          onChange={chooseProduct}
-          className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+          options={EVENT_MODES}
+          value={mode}
+          onChange={chooseMode}
+          className="grid grid-cols-1 gap-1.5 sm:grid-cols-3"
         />
+
+        <div className="mt-3 border-t border-border pt-3">
+          <p className={CARD_TITLE}>Product</p>
+          <WorkspacePills
+            options={GUIDE_PRODUCTS}
+            value={product}
+            onChange={chooseProduct}
+            className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
+          />
+        </div>
 
         {scenarios.length > 1 && (
           <div className="mt-3 border-t border-border pt-3">
@@ -64,16 +87,6 @@ export default function RegistrationGuide() {
             />
           </div>
         )}
-
-        <div className="mt-3 border-t border-border pt-3">
-          <p className={CARD_TITLE}>Event Mode</p>
-          <WorkspacePills
-            options={EVENT_MODES}
-            value={mode}
-            onChange={setMode}
-            className="grid grid-cols-1 gap-1.5 sm:grid-cols-3"
-          />
-        </div>
       </div>
 
       <GuideEventRules mode={mode} />

@@ -3,7 +3,7 @@
 
 export const GUIDE_PRODUCTS = [
   { key: "infinity", label: "Infinity" },
-  { key: "mobi", label: "Mobi" },
+  { key: "mobi", label: "Mobi / Freedom" },
   { key: "easi", label: "Easi" },
   { key: "misc", label: "Misc" },
 ];
@@ -55,6 +55,19 @@ export const GUIDE = {
           "Put BDCB status notes.",
           "Put map location link on CRM notes.",
         ],
+        // Standard telesales is remote: the customer sends the documents over.
+        byMode: {
+          standard: {
+            steps: [
+              "Ask the customer to send IC front and back and a picture of themselves holding the IC, plus the installation address, email and map locations.",
+              "Check BDCB using customer IC on BDCB Google Sheets.",
+              "Create order using order portal.",
+              "Create notes, sales noted including sales channel, order details, sales agent and date.",
+              "Put BDCB status notes.",
+              "Put map location link on CRM notes.",
+            ],
+          },
+        },
       },
       {
         key: "port_in",
@@ -78,6 +91,17 @@ export const GUIDE = {
           "Fill the port in extra rewards form.",
           "Note the extra data reward (100 / 120 / 200GB, 6 months only) in CRM.",
         ],
+        byMode: {
+          standard: {
+            steps: [
+              "Verify the previous telco has no contract and no outstanding balance.",
+              "Ask the customer to send the previous owner's IC, the new owner's IC and all required verification documents for a transfer of ownership, plus a picture of the new owner holding the IC.",
+              "Complete the port in registration.",
+              "Fill the port in extra rewards form.",
+              "Note the extra data reward (100 / 120 / 200GB, 6 months only) in CRM.",
+            ],
+          },
+        },
       },
       {
         key: "combo",
@@ -125,6 +149,20 @@ export const GUIDE = {
           "Record the email.",
           "Record the address.",
         ],
+        // Standard telesales is remote, then runs through order, payment and delivery.
+        byMode: {
+          standard: {
+            steps: [
+              "Ask the customer to send IC front and back.",
+              "Ask the customer to send a picture of themselves holding their IC.",
+              "Record the email.",
+              "Record the address.",
+              "Proceed with the order via Order Portal.",
+              "Verify Payment on CRM",
+              "Proceed with delivery via Jira.",
+            ],
+          },
+        },
       },
       {
         key: "combo",
@@ -172,6 +210,20 @@ export const GUIDE = {
           "Fill the port in extra rewards form after registration.",
           "Note the supersized + 2GB extra data reward (12 months only) in CRM.",
         ],
+        byMode: {
+          standard: {
+            steps: [
+              "Check the previous telco has no contract and no outstanding balance.",
+              "Ask the customer to send the previous owner's IC, the new owner's IC and all verification documents for a transfer of ownership, plus a picture of the new owner holding their IC.",
+              "Complete the switch / port in registration.",
+              "Fill the port in extra rewards form after registration.",
+              "Note the supersized + 2GB extra data reward (12 months only) in CRM.",
+              "Proceed with the order via Order Portal.",
+              "Verify Payment on CRM",
+              "Proceed with delivery via Jira.",
+            ],
+          },
+        },
       },
       {
         key: "duo",
