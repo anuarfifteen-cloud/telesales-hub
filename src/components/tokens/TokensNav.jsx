@@ -1,9 +1,6 @@
 import { Crown, Gamepad2, Trophy } from "lucide-react";
 import MiniChipIcon from "@/components/casino21/MiniChipIcon";
-
-const TOKEN_IMG = "https://media.base44.com/images/public/6a02849f1b6bb0b71bf23993/b280e3d1b_44c1b0077_tokens.png";
-const DIAMOND_IMG =
-  "https://media.base44.com/images/public/6a02849f1b6bb0b71bf23993/b52888c95_Gemini_Generated_Image_3fwfra3fwfra3fwf-removebg-preview.png";
+import { DIAMOND_IMG, TOKEN_IMG } from "@/lib/currencyIcons";
 
 /** The three persistent views behind the Tokens tab. */
 export const TOKEN_VIEWS = [
