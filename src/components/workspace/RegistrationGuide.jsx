@@ -16,7 +16,7 @@ export default function RegistrationGuide() {
   // Completion is kept per product + scenario, so switching never loses progress.
   const [done, setDone] = useState({});
 
-  // Freedom is offered for standard and pop-up work only; Misc is carnival-only.
+  // Freedom is offered for standard and pop-up work only; Promotion is carnival-only.
   const products = productsForMode(mode);
   const allScenarios = GUIDE[product].scenarios;
   // RTO is an in-store device flow, so it never appears for remote standard telesales.

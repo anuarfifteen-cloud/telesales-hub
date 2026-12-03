@@ -3,13 +3,13 @@
 
 // `modes` limits a product to specific event modes. Products without it are
 // available everywhere; Freedom only exists for standard and pop-up work, and
-// Misc (voucher reference) stays a carnival-only product.
+// Promotion (voucher reference) stays a carnival-only product.
 export const GUIDE_PRODUCTS = [
   { key: "infinity", label: "Infinity" },
   { key: "mobi", label: "Mobi" },
   { key: "easi", label: "Easi" },
   { key: "freedom", label: "Freedom", modes: ["standard", "popup"] },
-  { key: "misc", label: "Misc", modes: ["carnival"] },
+  { key: "misc", label: "PROMOTION", modes: ["carnival"] },
 ];
 
 /** The products offered for one event mode. */
