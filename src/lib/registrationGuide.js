@@ -5,9 +5,9 @@
 // available everywhere; Freedom only exists for standard and pop-up work, and
 // Promotion (voucher reference) stays a carnival-only product.
 export const GUIDE_PRODUCTS = [
-  { key: "infinity", label: "Infinity" },
-  { key: "mobi", label: "Mobi" },
   { key: "easi", label: "Easi" },
+  { key: "mobi", label: "Mobi" },
+  { key: "infinity", label: "Infinity" },
   { key: "freedom", label: "Freedom", modes: ["standard", "popup"] },
   { key: "misc", label: "PROMOTION", modes: ["carnival"] },
 ];

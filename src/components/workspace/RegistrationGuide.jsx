@@ -10,7 +10,7 @@ const CARD_TITLE = "mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] te
 
 /** Registration Guide: product, scenario and event mode pickers over a local checklist. */
 export default function RegistrationGuide() {
-  const [product, setProduct] = useState("infinity");
+  const [product, setProduct] = useState("easi");
   const [scenario, setScenario] = useState("new");
   const [mode, setMode] = useState("standard");
   // Completion is kept per product + scenario, so switching never loses progress.
@@ -97,7 +97,8 @@ export default function RegistrationGuide() {
         )}
       </div>
 
-      <GuideEventRules mode={mode} />
+      {/* Easi at a pop-up / roadshow needs no separate event rules card. */}
+      {!(mode === "popup" && product === "easi") && <GuideEventRules mode={mode} />}
 
       <ScenarioReference blocks={variant.reference} links={variant.links} />
 
