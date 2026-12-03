@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import { todayInBrunei } from "@/lib/slots";
 import {
+  CEP_LOCATIONS,
   CRM_AGENTS,
   FREEDOM_PLAN_TYPES,
   INFINITY_PLAN_TYPES,
+  MOBI_BIZ_PLANS,
+  MOBI_BIZ_REGISTRATION_TYPE,
   MOBI_PLAN_TYPES,
   PORT_IN_TELCOS,
   REGISTRATION_TYPES,
   SALES_CHANNELS,
   buildCrmNote,
+  buildMobiBizNote,
 } from "@/lib/workspaceTemplates";
 import WorkspacePills from "./WorkspacePills";
 import WorkspaceField from "./WorkspaceField";
@@ -35,22 +39,32 @@ export default function CrmNoteBuilder() {
   const [salesChannel, setSalesChannel] = useState(SALES_CHANNELS[0]);
   const [registrationType, setRegistrationType] = useState("new");
   const [portInTelco, setPortInTelco] = useState(PORT_IN_TELCOS[0]);
+  const [cepLocation, setCepLocation] = useState(CEP_LOCATIONS[0]);
+  const [cepPlace, setCepPlace] = useState("");
+  const [mobiBizPlan, setMobiBizPlan] = useState(MOBI_BIZ_PLANS[0]);
 
   // A port in order is never an Easi migration, so its credit terms never apply.
   const isPortIn = registrationType === "port_in";
+  // Mobi Biz is a registration type of the Mobi plan only.
+  const isMobiBiz = plan === "mobi" && registrationType === "mobi_biz";
+  const registrationOptions =
+    plan === "mobi" ? [...REGISTRATION_TYPES, MOBI_BIZ_REGISTRATION_TYPE] : REGISTRATION_TYPES;
 
-  const note = buildCrmNote({
-    plan,
-    freedomPlanType,
-    mobiPlanType,
-    infinityPlanType,
-    agent,
-    date,
-    includeMigration: includeMigration && !isPortIn,
-    salesChannel,
-    registrationType,
-    portInTelco,
-  });
+  // Mobi Biz carries its own short CEP / plan note instead of a full registration note.
+  const note = isMobiBiz
+    ? buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan })
+    : buildCrmNote({
+        plan,
+        freedomPlanType,
+        mobiPlanType,
+        infinityPlanType,
+        agent,
+        date,
+        includeMigration: includeMigration && !isPortIn,
+        salesChannel,
+        registrationType,
+        portInTelco,
+      });
 
   // The generated note seeds an editable draft. Changing any input re-seeds it,
   // so a manual tweak always belongs to the note currently on screen.
@@ -59,7 +73,11 @@ export default function CrmNoteBuilder() {
     setDraft(note);
   }, [note]);
 
-  const choosePlan = (key) => setPlan(key);
+  // Leaving Mobi drops the Mobi Biz type, which no other plan offers.
+  const choosePlan = (key) => {
+    setPlan(key);
+    if (key !== "mobi" && registrationType === "mobi_biz") setRegistrationType("new");
+  };
 
   return (
     <div className="flex flex-col gap-3">
@@ -87,7 +105,7 @@ export default function CrmNoteBuilder() {
             Registration Type
           </p>
           <WorkspacePills
-            options={REGISTRATION_TYPES}
+            options={registrationOptions}
             value={registrationType}
             onChange={setRegistrationType}
           />
@@ -109,7 +127,7 @@ export default function CrmNoteBuilder() {
 
       <div className={`${CARD} flex flex-col gap-3`}>
         <div className="grid gap-3 sm:grid-cols-2">
-          {plan === "mobi" && (
+          {plan === "mobi" && !isMobiBiz && (
             <WorkspaceField label="Mobi Plan Type">
               <select
                 value={mobiPlanType}
@@ -123,6 +141,50 @@ export default function CrmNoteBuilder() {
                 ))}
               </select>
             </WorkspaceField>
+          )}
+
+          {isMobiBiz && (
+            <>
+              <WorkspaceField label="CEP Location">
+                <select
+                  value={cepLocation}
+                  onChange={(e) => setCepLocation(e.target.value)}
+                  className={`${INPUT} text-xs`}
+                >
+                  {CEP_LOCATIONS.map((place) => (
+                    <option key={place} value={place}>
+                      {place}
+                    </option>
+                  ))}
+                </select>
+              </WorkspaceField>
+
+              {cepLocation === CEP_LOCATIONS[1] && (
+                <WorkspaceField label="CEP Place">
+                  <input
+                    type="text"
+                    value={cepPlace}
+                    onChange={(e) => setCepPlace(e.target.value)}
+                    placeholder="Type the location"
+                    className={`${INPUT} text-xs`}
+                  />
+                </WorkspaceField>
+              )}
+
+              <WorkspaceField label="Mobi Biz Plan">
+                <select
+                  value={mobiBizPlan}
+                  onChange={(e) => setMobiBizPlan(e.target.value)}
+                  className={`${INPUT} text-xs`}
+                >
+                  {MOBI_BIZ_PLANS.map((bizPlan) => (
+                    <option key={bizPlan} value={bizPlan}>
+                      {bizPlan}
+                    </option>
+                  ))}
+                </select>
+              </WorkspaceField>
+            </>
           )}
 
           {plan === "infinity" && (
@@ -177,7 +239,7 @@ export default function CrmNoteBuilder() {
           </select>
         </WorkspaceField>
 
-        {plan === "mobi" && !isPortIn && (
+        {plan === "mobi" && !isPortIn && !isMobiBiz && (
           <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-secondary px-3 py-2.5">
             <input
               type="checkbox"

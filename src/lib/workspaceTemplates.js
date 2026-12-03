@@ -63,6 +63,43 @@ export const MOBI_PLAN_TYPES = [
   "$80 MORE DATA (70GB) 24M CONTRACT",
 ];
 
+/** Mobi Biz registration type, offered only while the plan is Mobi. */
+export const MOBI_BIZ_REGISTRATION_TYPE = { key: "mobi_biz", label: "Mobi Biz" };
+
+/** CEP locations a Mobi Biz order can be registered under. */
+export const CEP_LOCATIONS = ["BRITISH GARRISSON", "OTHERS"];
+
+/** The six Mobi Biz plans, written into the note exactly as shown. */
+export const MOBI_BIZ_PLANS = [
+  "MOBI BIZ 18 MORE DATA 8GB (12 MONTHS CONTRACT)",
+  "MOBI BIZ 30 MORE DATA 20GB (12 MONTHS CONTRACT)",
+  "MOBI BIZ 50 MORE DATA 40GB (12 MONTHS CONTRACT)",
+  "MOBI BIZ 18 PAYLESS ($15) 8GB (12 MONTHS CONTRACT)",
+  "MOBI BIZ 30 PAYLESS ($25) 20GB (12 MONTHS CONTRACT)",
+  "MOBI BIZ 50 PAYLESS ($45) 40GB (12 MONTHS CONTRACT)",
+];
+
+/** "MOBI BIZ 18 MORE DATA 8GB (...)" → { tier: "18", data: "8GB" }. */
+export function mobiBizPlanParts(plan) {
+  const text = String(plan || "");
+  const tier = text.match(/MOBI BIZ (\d+)/)?.[1] || "";
+  const data = text.match(/(\d+)GB/)?.[1] || "";
+  return { tier, data: data ? `${data}GB` : "" };
+}
+
+/** Builds the short two-line CEP / plan note a Mobi Biz registration carries. */
+export function buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan }) {
+  const typed = String(cepPlace || "").trim();
+  const place = cepLocation === CEP_LOCATIONS[1] ? typed || "[CEP Place]" : cepLocation;
+  const { tier, data } = mobiBizPlanParts(mobiBizPlan || MOBI_BIZ_PLANS[0]);
+
+  return [
+    `CEP PLAN UNDER ${place}`,
+    "",
+    `MOBI BIZ PLAN ${tier} ${data} (12 MONTHS CONTRACT)`,
+  ].join("\n");
+}
+
 /** Infinity registration choices, written into the note exactly as shown. */
 export const INFINITY_PLAN_TYPES = [
   "$38 (650GB) 24M CONTRACT",
