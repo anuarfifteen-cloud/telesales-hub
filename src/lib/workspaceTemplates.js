@@ -74,40 +74,34 @@ export const MOBI_BIZ_PLANS = [
   "MOBI BIZ 18 MORE DATA 8GB (12 MONTHS CONTRACT)",
   "MOBI BIZ 30 MORE DATA 20GB (12 MONTHS CONTRACT)",
   "MOBI BIZ 50 MORE DATA 40GB (12 MONTHS CONTRACT)",
-  "MOBI BIZ 18 PAYLESS ($15) 8GB (12 MONTHS CONTRACT)",
-  "MOBI BIZ 30 PAYLESS ($25) 20GB (12 MONTHS CONTRACT)",
-  "MOBI BIZ 50 PAYLESS ($45) 40GB (12 MONTHS CONTRACT)",
+  "MOBI BIZ PLAN 18 PAYLESS ($15) 6GB (12 MONTHS CONTRACT)",
+  "MOBI BIZ PLAN 30 PAYLESS ($25) 15GB (12 MONTHS CONTRACT)",
+  "MOBI BIZ PLAN 50 PAYLESS ($45) 30GB (12 MONTHS CONTRACT)",
 ];
 
 /**
- * Reads the tier, the plan's own descriptor and its GB figure straight from the
- * selected option, so "MOBI BIZ 18 PAYLESS ($15) 8GB" keeps its PAYLESS wording
- * and its own GB instead of collapsing into the matching MORE DATA entry.
+ * Reads the tier and the GB figure straight from the selected option, so every
+ * PAYLESS entry carries its own data amount (6GB / 15GB / 30GB) instead of the
+ * matching MORE DATA amount. "MOBI BIZ PLAN" is an optional prefix in the label.
  */
 export function mobiBizPlanParts(plan) {
   const text = String(plan || "").trim();
-  const tierMatch = text.match(/MOBI BIZ\s+(\d+)/i);
+  const tierMatch = text.match(/MOBI BIZ\s+(?:PLAN\s+)?(\d+)/i);
   const tier = tierMatch?.[1] || "";
-  const rest = tierMatch ? text.slice(tierMatch.index + tierMatch[0].length) : text;
-  const dataMatch = rest.match(/(\d+)\s*GB/i);
-  const data = dataMatch ? `${dataMatch[1]}GB` : "";
-  // Everything between the tier and the GB figure: "MORE DATA" or "PAYLESS ($15)".
-  const descriptor = (dataMatch ? rest.slice(0, dataMatch.index) : rest).trim();
-  return { tier, descriptor, data };
+  const data = text.match(/(\d+)\s*GB/i)?.[1] || "";
+  return { tier, data: data ? `${data}GB` : "" };
 }
 
 /** Builds the short two-line CEP / plan note a Mobi Biz registration carries. */
 export function buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan }) {
   const typed = String(cepPlace || "").trim();
   const place = cepLocation === CEP_LOCATIONS[1] ? typed || "[CEP Place]" : cepLocation;
-  const { tier, descriptor, data } = mobiBizPlanParts(mobiBizPlan || MOBI_BIZ_PLANS[0]);
-  // Tier, descriptor and GB are written in the order the selected option reads.
-  const planLine = [tier, descriptor, data].filter(Boolean).join(" ");
+  const { tier, data } = mobiBizPlanParts(mobiBizPlan || MOBI_BIZ_PLANS[0]);
 
   return [
     `CEP PLAN UNDER ${place}`,
     "",
-    `MOBI BIZ PLAN ${planLine} (12 MONTHS CONTRACT)`,
+    `MOBI BIZ PLAN ${tier} ${data} (12 MONTHS CONTRACT)`,
   ].join("\n");
 }
 
