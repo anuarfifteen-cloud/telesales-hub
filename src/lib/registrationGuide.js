@@ -1,12 +1,20 @@
 // Static Registration Guide content for the Workspace tab.
 // Pure reference data: no records, no integrations, no network calls.
 
+// `modes` limits a product to specific event modes. Products without it are
+// available everywhere; Freedom only exists for standard and pop-up work, and
+// Misc (voucher reference) stays a carnival-only product.
 export const GUIDE_PRODUCTS = [
   { key: "infinity", label: "Infinity" },
   { key: "mobi", label: "Mobi" },
   { key: "easi", label: "Easi" },
-  { key: "misc", label: "Misc" },
+  { key: "freedom", label: "Freedom", modes: ["standard", "popup"] },
+  { key: "misc", label: "Misc", modes: ["carnival"] },
 ];
+
+/** The products offered for one event mode. */
+export const productsForMode = (mode) =>
+  GUIDE_PRODUCTS.filter((product) => !product.modes || product.modes.includes(mode));
 
 export const EVENT_MODES = [
   { key: "standard", label: "Standard Telesales" },
@@ -318,6 +326,44 @@ export const GUIDE = {
               "Create the profile in CRM.",
               "Create the service account in CRM for activation.",
               "Give the free $5 recharge card and take a photo of it for the customer.",
+            ],
+          },
+        },
+      },
+    ],
+  },
+
+  // Freedom mirrors Mobi's New Registration exactly — same reference, same
+  // links, same checklist wording in every event mode.
+  freedom: {
+    scenarios: [
+      {
+        key: "new",
+        label: "New Registration",
+        reference: [
+          {
+            title: "Registration [NEW]",
+            items: ["IC front and back.", "Selfie.", "Email.", "Address."],
+          },
+        ],
+        links: [],
+        steps: [
+          "Collect IC front and back.",
+          "Take the selfie.",
+          "Record the email.",
+          "Record the address.",
+        ],
+        // Standard telesales is remote, then runs through order, payment and delivery.
+        byMode: {
+          standard: {
+            steps: [
+              "Ask the customer to send IC front and back.",
+              "Ask the customer to send a picture of themselves holding their IC.",
+              "Record the email.",
+              "Record the address.",
+              "Proceed with the order via Order Portal.",
+              "Verify Payment on CRM",
+              "Proceed with delivery via Jira.",
             ],
           },
         },

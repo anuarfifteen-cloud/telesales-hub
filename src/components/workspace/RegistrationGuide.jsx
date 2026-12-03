@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EVENT_MODES, GUIDE, GUIDE_PRODUCTS } from "@/lib/registrationGuide";
+import { EVENT_MODES, GUIDE, productsForMode } from "@/lib/registrationGuide";
 import WorkspacePills from "./WorkspacePills";
 import GuideEventRules from "./GuideEventRules";
 import ScenarioReference from "./ScenarioReference";
@@ -16,6 +16,8 @@ export default function RegistrationGuide() {
   // Completion is kept per product + scenario, so switching never loses progress.
   const [done, setDone] = useState({});
 
+  // Freedom is offered for standard and pop-up work only; Misc is carnival-only.
+  const products = productsForMode(mode);
   const allScenarios = GUIDE[product].scenarios;
   // RTO is an in-store device flow, so it never appears for remote standard telesales.
   const scenarios =
@@ -34,10 +36,16 @@ export default function RegistrationGuide() {
   // Leaving a mode can never strand a hidden scenario as the selection.
   const chooseMode = (next) => {
     setMode(next);
+    // The product can itself be unavailable in the new mode, so fall back first.
+    const allowedProducts = productsForMode(next);
+    const nextProduct = allowedProducts.some((item) => item.key === product)
+      ? product
+      : allowedProducts[0].key;
+    if (nextProduct !== product) setProduct(nextProduct);
     const allowed =
       next === "standard"
-        ? allScenarios.filter((item) => item.key !== "rto")
-        : allScenarios;
+        ? GUIDE[nextProduct].scenarios.filter((item) => item.key !== "rto")
+        : GUIDE[nextProduct].scenarios;
     if (!allowed.some((item) => item.key === scenario)) setScenario(allowed[0].key);
   };
 
@@ -69,7 +77,7 @@ export default function RegistrationGuide() {
         <div className="mt-3 border-t border-border pt-3">
           <p className={CARD_TITLE}>Product</p>
           <WorkspacePills
-            options={GUIDE_PRODUCTS}
+            options={products}
             value={product}
             onChange={chooseProduct}
             className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
