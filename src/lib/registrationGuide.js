@@ -28,6 +28,8 @@ export const CARNIVAL = { dates: "3–6 Dec 2026", venue: "The Mall Gadong" };
 const ELIGIBILITY_FORM = "https://online.forms.app/dstmarketing/eligibility-check-otherproduct";
 const PORT_IN_FORM = "https://dstonlineforms.forms.app/portin-extrarewards";
 const BUNDLE_FORM = "https://dst.com.bn/bundle-plan/";
+const RTO_FORM = "https://dstonlineforms.forms.app/rto-verification";
+const DUO_FORM = "https://dstonlineforms.forms.app/mobi-duo-registration-form";
 
 /** Product → scenarios. Every scenario carries its reference cards and checklist. */
 export const GUIDE = {
@@ -247,7 +249,7 @@ export const GUIDE = {
             ],
           },
         ],
-        links: [],
+        links: [{ label: "Mobi Duo Registration Form", url: DUO_FORM }],
         steps: [
           "Complete the standard registration.",
           "Check whether the existing pair is under contract.",
@@ -271,7 +273,7 @@ export const GUIDE = {
             ],
           },
         ],
-        links: [{ label: "Eligibility (BDCB) Check Form", url: ELIGIBILITY_FORM }],
+        links: [{ label: "Eligibility (RTO) Check Form", url: RTO_FORM }],
         steps: [
           "Check '1 IC 1 RTO device' first.",
           "Confirm the customer is an existing Mobi user of at least 1 year.",

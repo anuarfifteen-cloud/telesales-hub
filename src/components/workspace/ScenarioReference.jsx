@@ -29,7 +29,7 @@ export default function ScenarioReference({ blocks, links = [] }) {
                 key={link.url}
                 href={link.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="mt-2.5 inline-flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-secondary px-3 py-2 text-[10.5px] font-black uppercase tracking-[0.06em] text-secondary-foreground transition hover:border-primary/50"
               >
                 {link.label}

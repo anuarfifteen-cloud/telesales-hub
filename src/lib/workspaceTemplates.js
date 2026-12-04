@@ -164,7 +164,8 @@ export function formatNoteDate(iso) {
 function agreementBlock(agent, dateText) {
   return [
     "AS AGREED BY SUB THROUGH TELESALES",
-    `TELESALES AGENT: ${agent || "[Agent]"}`,
+    // The note body is written in caps, so the agent name is uppercased to match.
+    `TELESALES AGENT: ${agent ? agent.toUpperCase() : "[Agent]"}`,
     `DATE: ${dateText}`,
   ].join("\n");
 }
