@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { todayInBrunei } from "@/lib/slots";
 import {
   CEP_LOCATIONS,
+  CEP_PLAN_OPTIONS,
   CRM_AGENTS,
   FREEDOM_PLAN_TYPES,
   INFINITY_PLAN_TYPES,
@@ -77,7 +78,7 @@ export default function CrmNoteBuilder() {
         date,
       })
     : isMobiBiz
-    ? buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan })
+    ? buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan, agent, date })
     : buildCrmNote({
         plan,
         freedomPlanType,
@@ -235,9 +236,9 @@ export default function CrmNoteBuilder() {
                   onChange={(e) => setMobiBizPlan(e.target.value)}
                   className={`${INPUT} text-xs`}
                 >
-                  {MOBI_BIZ_PLANS.map((bizPlan) => (
-                    <option key={bizPlan} value={bizPlan}>
-                      {bizPlan}
+                  {CEP_PLAN_OPTIONS.map((cepPlan) => (
+                    <option key={cepPlan} value={cepPlan}>
+                      {cepPlan}
                     </option>
                   ))}
                 </select>

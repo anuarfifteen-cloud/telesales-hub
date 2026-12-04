@@ -77,7 +77,7 @@ export const MOBI_PLAN_TYPES = [
 ];
 
 /** Mobi Biz registration type, offered only while the plan is Mobi. */
-export const MOBI_BIZ_REGISTRATION_TYPE = { key: "mobi_biz", label: "Mobi Biz" };
+export const MOBI_BIZ_REGISTRATION_TYPE = { key: "mobi_biz", label: "CEP PLAN" };
 
 /** Mobi Duo registration type, offered only while the plan is Mobi. */
 export const MOBI_DUO_REGISTRATION_TYPE = { key: "mobi_duo", label: "Mobi Duo" };
@@ -88,7 +88,7 @@ export const MOBI_DUO_MODES = [
   { key: "existing", label: "Existing Mobi Plan" },
 ];
 
-/** CEP locations a Mobi Biz order can be registered under. */
+/** CEP locations a CEP plan order can be registered under. */
 export const CEP_LOCATIONS = ["BRITISH GARRISSON", "OTHERS"];
 
 /** The six Mobi Biz plans, written into the note exactly as shown. */
@@ -100,6 +100,16 @@ export const MOBI_BIZ_PLANS = [
   "MOBI BIZ PLAN 30 PAYLESS ($25) 15GB (12 MONTHS CONTRACT)",
   "MOBI BIZ PLAN 50 PAYLESS ($45) 30GB (12 MONTHS CONTRACT)",
 ];
+
+/** Infinity WiFi CEP options, offered beside the Mobi Biz plans. */
+export const INFINITY_WIFI_CEP_PLANS = [
+  "INFINITY 38 (600GB) 24M CONTRACT",
+  "INFINITY 58 (1000GB) 24M CONTRACT",
+  "INFINITY 98 (2000GB) 24M CONTRACT",
+];
+
+/** Everything the CEP PLAN selector offers. */
+export const CEP_PLAN_OPTIONS = [...MOBI_BIZ_PLANS, ...INFINITY_WIFI_CEP_PLANS];
 
 /**
  * Reads the tier and the GB figure straight from the selected option, so every
@@ -114,20 +124,38 @@ export function mobiBizPlanParts(plan) {
   return { tier, data: data ? `${data}GB` : "" };
 }
 
-/** Builds the short two-line CEP / plan note a Mobi Biz registration carries. */
-export function buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan }) {
+/**
+ * Builds the CEP note: the place, the formatted plan line, then the agent and
+ * the DD.MM.YYYY date. An Infinity WiFi option becomes its own BIZ plan line.
+ */
+export function buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan, agent, date }) {
   const typed = String(cepPlace || "").trim();
   const place = cepLocation === CEP_LOCATIONS[1] ? typed || "[CEP Place]" : cepLocation;
   const plan = String(mobiBizPlan || MOBI_BIZ_PLANS[0]).trim();
-  const { tier, data } = mobiBizPlanParts(plan);
 
-  // A PAYLESS plan keeps its full label (tier, PAYLESS price and GB); a MORE DATA
-  // plan keeps the existing tier + GB note form.
-  const planLine = /PAYLESS/i.test(plan)
-    ? plan
-    : `MOBI BIZ PLAN ${tier} ${data} (12 MONTHS CONTRACT)`;
+  let planLine;
+  if (/^INFINITY/i.test(plan)) {
+    const tier = plan.match(/INFINITY\s+(\d+)/i)?.[1] || "";
+    const quota = plan.match(/\((\d+)\s*GB\)/i)?.[1] || "";
+    planLine = `INFINITY BIZ PLAN ${tier} (${quota}GB) PLAN (24 MONTHS CONTRACT)`;
+  } else {
+    const { tier, data } = mobiBizPlanParts(plan);
+    // A PAYLESS plan keeps its full label (tier, PAYLESS price and GB); a MORE DATA
+    // plan keeps the existing tier + GB note form.
+    planLine = /PAYLESS/i.test(plan)
+      ? plan
+      : `MOBI BIZ PLAN ${tier} ${data} (12 MONTHS CONTRACT)`;
+  }
 
-  return [`CEP PLAN UNDER ${place}`, "", planLine].join("\n");
+  return [
+    `CEP PLAN UNDER ${place}`,
+    "",
+    planLine,
+    "",
+    // The note body is written in caps, so the agent name is uppercased to match.
+    `ATTENDED BY TELESALES AGENT: ${agent ? String(agent).toUpperCase() : "[Agent]"}`,
+    `DATE: ${formatNoteDate(date)}`,
+  ].join("\n");
 }
 
 const MOBI_DUO_LINES = [
