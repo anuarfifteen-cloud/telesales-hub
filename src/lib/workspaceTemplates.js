@@ -22,6 +22,19 @@ export const SALES_CHANNELS = [
   "ORDER FROM INBOUND 16888",
   "ORDER FROM OUTBOUND 16888",
   "ORDER FROM ONLINE 8616888",
+  "ORDER FROM POP UP XXXX",
+];
+
+/** The pop-up channel: its XXXX is filled with the chosen pop-up location. */
+export const POP_UP_CHANNEL = SALES_CHANNELS[3];
+
+/** Pop-up locations offered for that channel; OTHER reveals a free-text place. */
+export const POP_UP_LOCATIONS = [
+  "DST CARNIVAL",
+  "CONSUMER FAIR ICC",
+  "IMMIGRATION",
+  "YAYASAN",
+  "OTHER",
 ];
 
 /** How the order was registered — Port In swaps the note's second line. */
@@ -96,13 +109,24 @@ export function mobiBizPlanParts(plan) {
 export function buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan }) {
   const typed = String(cepPlace || "").trim();
   const place = cepLocation === CEP_LOCATIONS[1] ? typed || "[CEP Place]" : cepLocation;
-  const { tier, data } = mobiBizPlanParts(mobiBizPlan || MOBI_BIZ_PLANS[0]);
+  const plan = String(mobiBizPlan || MOBI_BIZ_PLANS[0]).trim();
+  const { tier, data } = mobiBizPlanParts(plan);
 
-  return [
-    `CEP PLAN UNDER ${place}`,
-    "",
-    `MOBI BIZ PLAN ${tier} ${data} (12 MONTHS CONTRACT)`,
-  ].join("\n");
+  // A PAYLESS plan keeps its full label (tier, PAYLESS price and GB); a MORE DATA
+  // plan keeps the existing tier + GB note form.
+  const planLine = /PAYLESS/i.test(plan)
+    ? plan
+    : `MOBI BIZ PLAN ${tier} ${data} (12 MONTHS CONTRACT)`;
+
+  return [`CEP PLAN UNDER ${place}`, "", planLine].join("\n");
+}
+
+/** Resolves the note's first line, filling XXXX with the chosen pop-up location. */
+function resolveSalesChannel(channel, popUpLocation, popUpCustom) {
+  if (channel !== POP_UP_CHANNEL) return channel || SALES_CHANNELS[0];
+  const typed = String(popUpCustom || "").trim();
+  const place = popUpLocation === POP_UP_LOCATIONS[4] ? typed : popUpLocation;
+  return `ORDER FROM POP UP ${(place || "XXXX").toUpperCase()}`;
 }
 
 /** Infinity registration choices, written into the note exactly as shown. */
@@ -215,11 +239,13 @@ export function buildCrmNote({
   date,
   includeMigration,
   salesChannel,
+  popUpLocation,
+  popUpCustom,
   registrationType,
   portInTelco,
 }) {
   const dateText = formatNoteDate(date);
-  const channel = salesChannel || SALES_CHANNELS[0];
+  const channel = resolveSalesChannel(salesChannel, popUpLocation, popUpCustom);
   const isPortIn = registrationType === "port_in";
   // The note opens on its product line; the old title line above it was removed.
   let product = "";

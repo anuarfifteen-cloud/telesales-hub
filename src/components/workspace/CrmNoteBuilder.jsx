@@ -8,6 +8,8 @@ import {
   MOBI_BIZ_PLANS,
   MOBI_BIZ_REGISTRATION_TYPE,
   MOBI_PLAN_TYPES,
+  POP_UP_CHANNEL,
+  POP_UP_LOCATIONS,
   PORT_IN_TELCOS,
   REGISTRATION_TYPES,
   SALES_CHANNELS,
@@ -37,6 +39,8 @@ export default function CrmNoteBuilder() {
   const [date, setDate] = useState(() => todayInBrunei());
   const [includeMigration, setIncludeMigration] = useState(true);
   const [salesChannel, setSalesChannel] = useState(SALES_CHANNELS[0]);
+  const [popUpLocation, setPopUpLocation] = useState(POP_UP_LOCATIONS[0]);
+  const [popUpCustom, setPopUpCustom] = useState("");
   const [registrationType, setRegistrationType] = useState("new");
   const [portInTelco, setPortInTelco] = useState(PORT_IN_TELCOS[0]);
   const [cepLocation, setCepLocation] = useState(CEP_LOCATIONS[0]);
@@ -62,6 +66,8 @@ export default function CrmNoteBuilder() {
         date,
         includeMigration: includeMigration && !isPortIn,
         salesChannel,
+        popUpLocation,
+        popUpCustom,
         registrationType,
         portInTelco,
       });
@@ -96,9 +102,38 @@ export default function CrmNoteBuilder() {
           options={SALES_CHANNELS.map((channel) => ({ key: channel, label: channel }))}
           value={salesChannel}
           onChange={setSalesChannel}
-          // Stacked full-width on mobile, three even columns on desktop.
-          className="grid grid-cols-1 gap-1.5 sm:grid-cols-3"
+          // Stacked full-width on mobile, two even columns on desktop.
+          className="grid grid-cols-1 gap-1.5 sm:grid-cols-2"
         />
+
+        {salesChannel === POP_UP_CHANNEL && (
+          <div className="mt-3">
+            <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+              Pop-Up Location
+            </p>
+            <select
+              value={popUpLocation}
+              onChange={(e) => setPopUpLocation(e.target.value)}
+              className={`${INPUT} text-xs`}
+            >
+              {POP_UP_LOCATIONS.map((place) => (
+                <option key={place} value={place}>
+                  {place}
+                </option>
+              ))}
+            </select>
+
+            {popUpLocation === POP_UP_LOCATIONS[4] && (
+              <input
+                type="text"
+                value={popUpCustom}
+                onChange={(e) => setPopUpCustom(e.target.value)}
+                placeholder="Type the pop-up location"
+                className={`${INPUT} mt-2 text-xs`}
+              />
+            )}
+          </div>
+        )}
 
         <div className="mt-3 border-t border-border pt-3">
           <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
@@ -233,7 +268,7 @@ export default function CrmNoteBuilder() {
             <option value="">Select agent</option>
             {CRM_AGENTS.map((name) => (
               <option key={name} value={name}>
-                {name}
+                {name.toUpperCase()}
               </option>
             ))}
           </select>
