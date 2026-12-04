@@ -7,6 +7,8 @@ import {
   INFINITY_PLAN_TYPES,
   MOBI_BIZ_PLANS,
   MOBI_BIZ_REGISTRATION_TYPE,
+  MOBI_DUO_MODES,
+  MOBI_DUO_REGISTRATION_TYPE,
   MOBI_PLAN_TYPES,
   POP_UP_CHANNEL,
   POP_UP_LOCATIONS,
@@ -15,6 +17,7 @@ import {
   SALES_CHANNELS,
   buildCrmNote,
   buildMobiBizNote,
+  buildMobiDuoNote,
 } from "@/lib/workspaceTemplates";
 import WorkspacePills from "./WorkspacePills";
 import WorkspaceField from "./WorkspaceField";
@@ -46,16 +49,34 @@ export default function CrmNoteBuilder() {
   const [cepLocation, setCepLocation] = useState(CEP_LOCATIONS[0]);
   const [cepPlace, setCepPlace] = useState("");
   const [mobiBizPlan, setMobiBizPlan] = useState(MOBI_BIZ_PLANS[0]);
+  const [duoMode, setDuoMode] = useState(MOBI_DUO_MODES[0].key);
+  const [duoApplyWith, setDuoApplyWith] = useState("");
+  const [duoMsisdn, setDuoMsisdn] = useState("");
+  const [duoSubId, setDuoSubId] = useState("");
+  const [duoPlanTier, setDuoPlanTier] = useState("");
 
   // A port in order is never an Easi migration, so its credit terms never apply.
   const isPortIn = registrationType === "port_in";
-  // Mobi Biz is a registration type of the Mobi plan only.
+  // Mobi Biz and Mobi Duo are registration types of the Mobi plan only.
   const isMobiBiz = plan === "mobi" && registrationType === "mobi_biz";
+  const isMobiDuo = plan === "mobi" && registrationType === "mobi_duo";
   const registrationOptions =
-    plan === "mobi" ? [...REGISTRATION_TYPES, MOBI_BIZ_REGISTRATION_TYPE] : REGISTRATION_TYPES;
+    plan === "mobi"
+      ? [...REGISTRATION_TYPES, MOBI_BIZ_REGISTRATION_TYPE, MOBI_DUO_REGISTRATION_TYPE]
+      : REGISTRATION_TYPES;
 
-  // Mobi Biz carries its own short CEP / plan note instead of a full registration note.
-  const note = isMobiBiz
+  // Mobi Biz and Mobi Duo carry their own notes instead of a full registration note.
+  const note = isMobiDuo
+    ? buildMobiDuoNote({
+        mode: duoMode,
+        applyWith: duoApplyWith,
+        newMsisdn: duoMsisdn,
+        mobiSubId: duoSubId,
+        mobiPlanTier: duoPlanTier,
+        agent,
+        date,
+      })
+    : isMobiBiz
     ? buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan })
     : buildCrmNote({
         plan,
@@ -79,10 +100,12 @@ export default function CrmNoteBuilder() {
     setDraft(note);
   }, [note]);
 
-  // Leaving Mobi drops the Mobi Biz type, which no other plan offers.
+  // Leaving Mobi drops the Mobi-only types, which no other plan offers.
   const choosePlan = (key) => {
     setPlan(key);
-    if (key !== "mobi" && registrationType === "mobi_biz") setRegistrationType("new");
+    if (key !== "mobi" && (registrationType === "mobi_biz" || registrationType === "mobi_duo")) {
+      setRegistrationType("new");
+    }
   };
 
   return (
@@ -162,7 +185,7 @@ export default function CrmNoteBuilder() {
 
       <div className={`${CARD} flex flex-col gap-3`}>
         <div className="grid gap-3 sm:grid-cols-2">
-          {plan === "mobi" && !isMobiBiz && (
+          {plan === "mobi" && !isMobiBiz && !isMobiDuo && (
             <WorkspaceField label="Mobi Plan Type">
               <select
                 value={mobiPlanType}
@@ -206,7 +229,7 @@ export default function CrmNoteBuilder() {
                 </WorkspaceField>
               )}
 
-              <WorkspaceField label="Mobi Biz Plan">
+              <WorkspaceField label="CEP PLAN">
                 <select
                   value={mobiBizPlan}
                   onChange={(e) => setMobiBizPlan(e.target.value)}
@@ -259,13 +282,67 @@ export default function CrmNoteBuilder() {
           </WorkspaceField>
         </div>
 
+        {isMobiDuo && (
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-secondary px-3 py-2.5">
+            <div>
+              <p className="mb-2 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+                Note Mode
+              </p>
+              <WorkspacePills
+                options={MOBI_DUO_MODES}
+                value={duoMode}
+                onChange={setDuoMode}
+                className="grid grid-cols-1 gap-1.5 sm:grid-cols-2"
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <WorkspaceField label="Apply Mobi Duo Plan With">
+                <input
+                  type="text"
+                  value={duoApplyWith}
+                  onChange={(e) => setDuoApplyWith(e.target.value)}
+                  placeholder="Existing line or plan"
+                  className={`${INPUT} text-xs`}
+                />
+              </WorkspaceField>
+              <WorkspaceField label="New Mobi MSISDN">
+                <input
+                  type="text"
+                  value={duoMsisdn}
+                  onChange={(e) => setDuoMsisdn(e.target.value)}
+                  placeholder="New number"
+                  className={`${INPUT} text-xs`}
+                />
+              </WorkspaceField>
+              <WorkspaceField label="Mobi Sub ID">
+                <input
+                  type="text"
+                  value={duoSubId}
+                  onChange={(e) => setDuoSubId(e.target.value)}
+                  placeholder="Sub ID"
+                  className={`${INPUT} text-xs`}
+                />
+              </WorkspaceField>
+              <WorkspaceField label="Plan Tier">
+                <input
+                  type="text"
+                  value={duoPlanTier}
+                  onChange={(e) => setDuoPlanTier(e.target.value)}
+                  placeholder="e.g. 30"
+                  className={`${INPUT} text-xs`}
+                />
+              </WorkspaceField>
+            </div>
+          </div>
+        )}
+
         <WorkspaceField label="Telesales Agent">
           <select
             value={agent}
             onChange={(e) => setAgent(e.target.value)}
             className={`${INPUT} text-xs`}
           >
-            <option value="">Select agent</option>
+            <option value="">SELECT AGENT</option>
             {CRM_AGENTS.map((name) => (
               <option key={name} value={name}>
                 {name.toUpperCase()}
@@ -274,7 +351,7 @@ export default function CrmNoteBuilder() {
           </select>
         </WorkspaceField>
 
-        {plan === "mobi" && !isPortIn && !isMobiBiz && (
+        {plan === "mobi" && !isPortIn && !isMobiBiz && !isMobiDuo && (
           <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-secondary px-3 py-2.5">
             <input
               type="checkbox"

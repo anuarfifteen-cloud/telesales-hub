@@ -22,7 +22,7 @@ export const SALES_CHANNELS = [
   "ORDER FROM INBOUND 16888",
   "ORDER FROM OUTBOUND 16888",
   "ORDER FROM ONLINE 8616888",
-  "ORDER FROM POP UP XXXX",
+  "ORDER FROM POP UP",
 ];
 
 /** The pop-up channel: its XXXX is filled with the chosen pop-up location. */
@@ -79,6 +79,15 @@ export const MOBI_PLAN_TYPES = [
 /** Mobi Biz registration type, offered only while the plan is Mobi. */
 export const MOBI_BIZ_REGISTRATION_TYPE = { key: "mobi_biz", label: "Mobi Biz" };
 
+/** Mobi Duo registration type, offered only while the plan is Mobi. */
+export const MOBI_DUO_REGISTRATION_TYPE = { key: "mobi_duo", label: "Mobi Duo" };
+
+/** The two note variants a Mobi Duo registration can produce. */
+export const MOBI_DUO_MODES = [
+  { key: "new", label: "New Registration" },
+  { key: "existing", label: "Existing Mobi Plan" },
+];
+
 /** CEP locations a Mobi Biz order can be registered under. */
 export const CEP_LOCATIONS = ["BRITISH GARRISSON", "OTHERS"];
 
@@ -119,6 +128,45 @@ export function buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan }) {
     : `MOBI BIZ PLAN ${tier} ${data} (12 MONTHS CONTRACT)`;
 
   return [`CEP PLAN UNDER ${place}`, "", planLine].join("\n");
+}
+
+const MOBI_DUO_LINES = [
+  "*CONTRACT PERIOD OF 24 MTHS (REMAIN ACTIVE)",
+  "*DATA ACCESS WILL BE CHARGED ONCE EXCEED THE ENTITLEMENT.",
+  "*DATA BUNDLES WILL RESET WITH FULL QUOTA BY NEXT BILLING CYCLE.",
+  "*USSD *400# TO VIEW BILL & BUNDLES.",
+  "*USSD *433# OR MYDST APPS TO PURCHASE ADD ON.",
+  "*BUNDLE AND RENTAL WILL BE PRO-RATED ONCE ACTIVATED.",
+];
+
+/** Builds the copyable Mobi Duo note for the chosen variant. */
+export function buildMobiDuoNote({
+  mode,
+  applyWith,
+  newMsisdn,
+  mobiSubId,
+  mobiPlanTier,
+  agent,
+  date,
+}) {
+  const heading =
+    mode === "existing"
+      ? "EXISTING MOBI TO MOBI DUO CONTRACT PLAN"
+      : 'NEW REGISTRATION MOBI / E-M / "PORT IN  WITH DUO CONTRACT PLAN';
+
+  return [
+    heading,
+    "",
+    `APPLY MOBI DUO PLAN WITH : ${fill(applyWith, "[Apply With]")}`,
+    `NEW MOBI MSISDN: ${fill(newMsisdn, "[New Mobi MSISDN]")}`,
+    `MOBI SUB ID : ${fill(mobiSubId, "[Mobi Sub ID]")}`,
+    `PLAN : MOBI ${fill(mobiPlanTier, "[Plan Tier]")}`,
+    "",
+    agreementBlock(agent, formatNoteDate(date)),
+    "",
+    "ALREADY INFORMED & SUB ACKNOWLEDGED:",
+    ...MOBI_DUO_LINES,
+  ].join("\n");
 }
 
 /** Resolves the note's first line, filling XXXX with the chosen pop-up location. */
