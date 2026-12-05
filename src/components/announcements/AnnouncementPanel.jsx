@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatBruneiTime } from "@/lib/bruneiTime";
+import AnnouncementText from "./AnnouncementText";
 
 const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
 
@@ -75,7 +76,10 @@ export default function AnnouncementPanel({ announcements, user, onClose }) {
                 {a.subject && (
                   <p className="text-sm font-bold text-slate-800 dark:text-slate-100">{a.subject}</p>
                 )}
-                <p className="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">{a.message}</p>
+                <AnnouncementText
+                  text={a.message}
+                  className="text-sm text-slate-800 dark:text-slate-100 leading-relaxed whitespace-pre-wrap"
+                />
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] text-muted-foreground font-medium">— Admin</span>
                   <span className="text-[10px] text-muted-foreground">

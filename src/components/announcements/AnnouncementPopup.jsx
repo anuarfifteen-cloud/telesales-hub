@@ -6,6 +6,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import AnnouncementText from "./AnnouncementText";
 
 // ─── ADDED "user" PROP HERE ───
 export default function AnnouncementPopup({ announcement, user, onDismiss }) {
@@ -37,9 +38,10 @@ export default function AnnouncementPopup({ announcement, user, onDismiss }) {
           <AlertDialogTitle className="text-lg text-center">
             {announcement.subject || "Admin Announcement"}
           </AlertDialogTitle>
-          <p className="text-sm text-muted-foreground leading-relaxed text-center mt-1 whitespace-pre-wrap">
-            {announcement.message}
-          </p>
+          <AnnouncementText
+            text={announcement.message}
+            className="text-sm text-muted-foreground leading-relaxed text-center mt-1 whitespace-pre-wrap"
+          />
         </AlertDialogHeader>
 
         {/* ── Checkbox Acknowledgement ── */}
