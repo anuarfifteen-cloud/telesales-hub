@@ -180,7 +180,7 @@ export function buildMobiDuoNote({
   const heading =
     mode === "existing"
       ? "EXISTING MOBI TO MOBI DUO CONTRACT PLAN"
-      : 'NEW REGISTRATION MOBI / E-M / "PORT IN  WITH DUO CONTRACT PLAN';
+      : "NEW REGISTRATION MOBI WITH DUO CONTRACT PLAN";
 
   return [
     heading,

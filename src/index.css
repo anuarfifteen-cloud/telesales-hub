@@ -1239,3 +1239,22 @@ nav .ws-nav-button {
     0 12px 26px -4px hsl(var(--ws-2) / 0.85),
     0 0 0 5px hsl(var(--ws-2) / 0.22);
 }
+
+/* ── CRM Notes: MOBI DUO note-mode card on the lilac theme ──
+   The card inherits --secondary, which the lilac theme fills with a bright
+   purple, leaving its pale muted labels low-contrast. Give it a pale lavender
+   surface with deep plum labels instead, and keep the idle mode pill white so
+   it stays clearly distinct from the filled gradient pill of the active mode. */
+[data-theme="lilac_bloom"] .mobi-duo-panel {
+  background: #efe4fb !important;
+  border-color: rgba(168, 85, 247, 0.3) !important;
+  box-shadow: 0 6px 18px rgba(168, 85, 247, 0.12) !important;
+}
+[data-theme="lilac_bloom"] .mobi-duo-panel p {
+  color: #4c2a72 !important;
+}
+[data-theme="lilac_bloom"] .mobi-duo-panel button.bg-secondary {
+  background: #ffffff !important;
+  color: #3b1f5c !important;
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}

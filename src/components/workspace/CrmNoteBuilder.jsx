@@ -284,7 +284,7 @@ export default function CrmNoteBuilder() {
         </div>
 
         {isMobiDuo && (
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-secondary px-3 py-2.5">
+          <div className="mobi-duo-panel flex flex-col gap-3 rounded-xl border border-border bg-secondary px-3 py-2.5">
             <div>
               <p className="mb-2 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
                 Note Mode
