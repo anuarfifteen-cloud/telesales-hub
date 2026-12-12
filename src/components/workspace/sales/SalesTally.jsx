@@ -4,17 +4,19 @@ import { CARD } from "../workspaceStyles";
 const TITLE =
   "mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground";
 
-/** Today's cumulative count per final plan name — in the app only, never copied. */
-export default function SalesTally({ entries }) {
+/** Cumulative count per final plan name — in the app only, never copied. */
+export default function SalesTally({
+  entries,
+  title = "Today's Plan Tally",
+  emptyText = "No sales reported yet today.",
+}) {
   const tally = buildTally(entries);
 
   return (
     <div className={CARD}>
-      <p className={TITLE}>Today's Plan Tally</p>
+      <p className={TITLE}>{title}</p>
       {tally.length === 0 ? (
-        <p className="text-xs font-medium text-muted-foreground">
-          No sales reported yet today.
-        </p>
+        <p className="text-xs font-medium text-muted-foreground">{emptyText}</p>
       ) : (
         <div className="flex flex-wrap gap-1.5">
           {tally.map(({ label, count }) => (

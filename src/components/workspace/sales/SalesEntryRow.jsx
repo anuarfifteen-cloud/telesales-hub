@@ -6,7 +6,7 @@ const ICON_BTN =
   "flex h-7 w-7 items-center justify-center rounded-full border border-border bg-secondary text-secondary-foreground transition hover:border-primary";
 
 /** One reported sale, kept to a single compact row with its edit/delete actions. */
-export default function SalesEntryRow({ entry, onEdit, onDelete }) {
+export default function SalesEntryRow({ entry, onEdit, onDelete, readOnly = false }) {
   const [confirming, setConfirming] = useState(false);
   const numbers = (entry.msisdns || []).filter(Boolean);
 
@@ -29,7 +29,7 @@ export default function SalesEntryRow({ entry, onEdit, onDelete }) {
           )}
         </div>
 
-        {confirming ? (
+        {readOnly ? null : confirming ? (
           <div className="flex flex-shrink-0 items-center gap-1">
             <button
               type="button"

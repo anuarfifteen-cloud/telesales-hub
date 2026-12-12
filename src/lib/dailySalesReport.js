@@ -91,6 +91,45 @@ export function isDuoPlan(label) {
   return /duo/i.test(String(label || ""));
 }
 
+/** A real calendar date key (YYYY-MM-DD), checked before it is ever queried. */
+export function isValidDateKey(value) {
+  const text = String(value || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const [year, month, day] = text.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/** The agent channel scope: an Online Order is never counted as an agent sale. */
+export const AGENT_CHANNEL_OPTIONS = [
+  { key: "all", label: "All Agent Channels (Inbound & Outbound)", short: "In + Out" },
+  { key: "inbound", label: "Inbound Only", short: "Inbound" },
+  { key: "outbound", label: "Outbound Only", short: "Outbound" },
+];
+
+/** The selected day or range as the report's DD.MM.YYYY text. */
+export function scopeLabel({ mode, singleDate, fromDate, toDate }) {
+  if (mode === "range") {
+    return `${formatReportDate(fromDate)} – ${formatReportDate(toDate)}`;
+  }
+  return formatReportDate(singleDate);
+}
+
+/** Narrows the loaded entries to the chosen agent and that agent's channel. */
+export function filterEntries(entries, agent, agentChannel) {
+  if (agent === "all") return entries;
+  return entries.filter(
+    (entry) =>
+      entry.agent === agent &&
+      entry.channel !== "online" &&
+      (agentChannel === "all" || entry.channel === agentChannel)
+  );
+}
+
 /** YYYY-MM-DD → DD.MM.YYYY, the report's date form. */
 export function formatReportDate(dateKey) {
   const parts = String(dateKey || "").split("-");

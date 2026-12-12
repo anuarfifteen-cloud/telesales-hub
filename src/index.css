@@ -1296,3 +1296,10 @@ nav .ws-nav-button {
   color: #fcd34d !important;
   border-color: rgba(212, 175, 55, 0.45) !important;
 }
+
+/* The native date picker icon is painted dark by the browser, which vanishes on
+   the dark fields of the Batik theme — invert it there so the calendar stays
+   visible. Other themes keep their default icon. */
+[data-theme="royal_batik"] .sales-input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.6);
+}
