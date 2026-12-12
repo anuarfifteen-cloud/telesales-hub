@@ -15,7 +15,9 @@ const TABS = [
 
 /** Workspace tab: its own sub-tab header in place of the Tokens pills. */
 export default function WorkspaceView() {
-  const [tab, setTab] = useState("crm");
+  // Workspace opens on the report the team files every day; the other sub-tabs
+  // stay one tap away.
+  const [tab, setTab] = useState("sales");
 
   return (
     <div className="flex flex-col gap-3">

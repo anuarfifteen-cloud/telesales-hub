@@ -646,10 +646,12 @@
     background: transparent !important;
     border: none !important;
   }
+  /* The pill outline is drawn by the SVG path inside the bar, so the wrapper
+     must not paint a second rectangular surface, border or glow on top of it. */
   [data-theme="royal_batik"] nav.fixed > div {
-    background: rgba(13, 18, 96, 0.95) !important;
-    border: 1.5px solid rgba(255, 215, 0, 0.35) !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7) !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 
   /* Daily spin / CTA banner — gold gradient */

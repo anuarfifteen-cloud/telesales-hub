@@ -43,7 +43,6 @@ export default function SalesReportForm({
   );
   const [customPlan, setCustomPlan] = useState(initial?.custom_plan || "");
   const [mobiType, setMobiType] = useState(initial?.mobi_type || "new");
-  const [note, setNote] = useState(initial?.note || "");
   const [numbers, setNumbers] = useState(
     initial?.msisdns?.length ? [...initial.msisdns] : [""]
   );
@@ -134,7 +133,8 @@ export default function SalesReportForm({
       plan_detail: isOther(planDetail) ? "" : planDetail,
       custom_plan: needsCustomPlan ? customPlan.trim() : "",
       mobi_type: product === "mobi" ? mobiType : "new",
-      note: product === "easi" ? note.trim() : "",
+      // The optional note field is gone; a note already on an older record is
+      // left untouched because the payload no longer carries the key.
       msisdns: cleaned,
     });
   };
@@ -220,18 +220,6 @@ export default function SalesReportForm({
             value={customPlan}
             onChange={(e) => setCustomPlan(e.target.value)}
             placeholder="Type the plan name"
-            className={`${INPUT} sales-input text-xs`}
-          />
-        </WorkspaceField>
-      )}
-
-      {product === "easi" && (
-        <WorkspaceField label="Custom Note (Optional)">
-          <input
-            type="text"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Optional note"
             className={`${INPUT} sales-input text-xs`}
           />
         </WorkspaceField>

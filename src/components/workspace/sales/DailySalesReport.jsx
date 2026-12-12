@@ -61,6 +61,9 @@ export default function DailySalesReport() {
     await load();
   };
 
+  // Both copy actions read the exact same report text.
+  const reportText = buildWhatsAppReport(entries, today);
+
   return (
     <div className="flex flex-col gap-3">
       <div className={CARD}>
@@ -85,14 +88,15 @@ export default function DailySalesReport() {
 
       <SalesTally entries={entries} />
 
+      <SalesWhatsAppPreview text={reportText} />
+
       <SalesEntryList
         entries={entries}
         loading={loading}
+        text={reportText}
         onEdit={setEditing}
         onDelete={handleDelete}
       />
-
-      <SalesWhatsAppPreview text={buildWhatsAppReport(entries, today)} />
 
       <SalesEditDialog
         entry={editing}

@@ -1,14 +1,19 @@
+import CopyButton from "../CopyButton";
 import SalesEntryRow from "./SalesEntryRow";
 import { CARD } from "../workspaceStyles";
 
 const TITLE =
-  "mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground";
+  "text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground";
 
-/** Every sale reported today, newest first. */
-export default function SalesEntryList({ entries, loading, onEdit, onDelete }) {
+/** Every sale reported today, newest first, with a copy action in the header. */
+export default function SalesEntryList({ entries, loading, text, onEdit, onDelete }) {
   return (
     <div className={CARD}>
-      <p className={TITLE}>Today's Reported Sales</p>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <p className={TITLE}>Today's Reported Sales</p>
+        <CopyButton text={text} label="Copy Report" compact />
+      </div>
+
       {loading ? (
         <p className="text-xs font-medium text-muted-foreground">Loading...</p>
       ) : entries.length === 0 ? (
@@ -16,7 +21,9 @@ export default function SalesEntryList({ entries, loading, onEdit, onDelete }) {
           Nothing reported yet today.
         </p>
       ) : (
-        <div className="flex flex-col gap-2">
+        // Grows with the day's entries and stops at a readable cap, so a busy day
+        // scrolls inside the card instead of stretching the whole page.
+        <div className="flex max-h-[24rem] flex-col gap-1.5 overflow-y-auto overscroll-contain scroll-smooth pr-1">
           {entries.map((entry) => (
             <SalesEntryRow
               key={entry.id}
