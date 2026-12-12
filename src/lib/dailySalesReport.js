@@ -58,7 +58,7 @@ export const PLAN_OPTIONS = {
 
 export const MOBI_TYPES = [
   { key: "new", label: "New" },
-  { key: "easi", label: "Easi to Mobi (E-)" },
+  { key: "easi", label: "Easi to Mobi (E-M)" },
 ];
 
 /** The plan a product starts on, so a fresh form is always submittable. */

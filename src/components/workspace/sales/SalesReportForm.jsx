@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, X } from "lucide-react";
 import {
   CHANNELS,
@@ -55,16 +55,28 @@ export default function SalesReportForm({
   const needsCustomPlan =
     product === "other" || (options.length > 0 && isOther(planDetail));
 
+  // A Duo plan always offers both slots, so an empty or single-number list is
+  // padded to two entries the moment Duo becomes the chosen plan.
+  useEffect(() => {
+    if (!duo) return;
+    setNumbers((current) => (current.length >= 2 ? current : [...current, ""]));
+  }, [duo]);
+
   const chooseProduct = (key) => {
     setProduct(key);
     setPlanDetail(defaultPlanDetail(key));
     setError("");
   };
 
+  // Writes any slot, extending the list when a Duo's second input is typed into
+  // before that slot exists, so index 1 is never dropped or left undefined.
   const setNumber = (index, value) => {
-    setNumbers((current) =>
-      current.map((entry, position) => (position === index ? value : entry))
-    );
+    setNumbers((current) => {
+      const next = [...current];
+      while (next.length <= index) next.push("");
+      next[index] = value;
+      return next;
+    });
   };
 
   const addNumber = () => setNumbers((current) => [...current, ""]);
