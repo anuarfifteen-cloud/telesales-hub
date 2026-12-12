@@ -104,6 +104,17 @@ export function isValidDateKey(value) {
   );
 }
 
+/** The From–To guardrail: an inverted or unreadable range is refused inline. */
+export function validateRange(fromDate, toDate) {
+  if (!isValidDateKey(fromDate) || !isValidDateKey(toDate)) {
+    return "Choose a valid From and To date.";
+  }
+  if (fromDate > toDate) {
+    return "From date cannot be after the To date.";
+  }
+  return "";
+}
+
 /** The agent channel scope: an Online Order is never counted as an agent sale. */
 export const AGENT_CHANNEL_OPTIONS = [
   { key: "all", label: "All Agent Channels (Inbound & Outbound)", short: "In + Out" },

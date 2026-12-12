@@ -46,7 +46,6 @@ export default function SalesFilterDates({
             <input
               type="date"
               value={fromDate}
-              max={toDate}
               onChange={(e) => onFromChange(e.target.value)}
               className={DATE}
             />
@@ -55,7 +54,6 @@ export default function SalesFilterDates({
             <input
               type="date"
               value={toDate}
-              min={fromDate}
               onChange={(e) => onToChange(e.target.value)}
               className={DATE}
             />
