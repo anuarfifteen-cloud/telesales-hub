@@ -1258,3 +1258,39 @@ nav .ws-nav-button {
   color: #3b1f5c !important;
   border-color: rgba(168, 85, 247, 0.35) !important;
 }
+
+/* ── Workspace · Daily Sales Report ──
+   Native <select> option lists are painted by the operating system, not by the
+   app's tokens, so the popup is pinned to a white sheet with ink text; the field
+   itself keeps the theme's own surface. Lilac Bloom and Royal Batik get explicit
+   field and badge colours where their blanket rules flatten the contrast. */
+.sales-select option {
+  background-color: #ffffff;
+  color: #111827;
+}
+.sales-input::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 0.7;
+}
+[data-theme="lilac_bloom"] .sales-input,
+[data-theme="lilac_bloom"] .sales-select {
+  background: #ffffff !important;
+  color: #3b1f5c !important;
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}
+[data-theme="lilac_bloom"] .sales-badge {
+  background: #ffffff !important;
+  color: #3b1f5c !important;
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}
+[data-theme="royal_batik"] .sales-input,
+[data-theme="royal_batik"] .sales-select {
+  background: rgba(10, 15, 77, 0.9) !important;
+  color: #ffffff !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+}
+[data-theme="royal_batik"] .sales-badge {
+  background: #0f1560 !important;
+  color: #fcd34d !important;
+  border-color: rgba(212, 175, 55, 0.45) !important;
+}

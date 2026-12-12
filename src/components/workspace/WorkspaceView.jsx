@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { ClipboardList, NotebookPen, Ticket } from "lucide-react";
+import { ClipboardList, NotebookPen, TrendingUp, Ticket } from "lucide-react";
 import CrmNoteBuilder from "./CrmNoteBuilder";
 import BcaeTickets from "./BcaeTickets";
 import RegistrationGuide from "./RegistrationGuide";
+import DailySalesReport from "./sales/DailySalesReport";
 import { PILL_ACTIVE, PILL_IDLE } from "./workspaceStyles";
 
 const TABS = [
   { key: "crm", label: "CRM Notes", icon: NotebookPen },
   { key: "bcae", label: "BCAE Tickets", icon: Ticket },
   { key: "guide", label: "Registration Guide", icon: ClipboardList },
+  { key: "sales", label: "Sales Report", icon: TrendingUp },
 ];
 
 /** Workspace tab: its own sub-tab header in place of the Tokens pills. */
@@ -42,6 +44,7 @@ export default function WorkspaceView() {
       {tab === "crm" && <CrmNoteBuilder />}
       {tab === "bcae" && <BcaeTickets />}
       {tab === "guide" && <RegistrationGuide />}
+      {tab === "sales" && <DailySalesReport />}
     </div>
   );
 }

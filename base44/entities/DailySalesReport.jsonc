@@ -1,0 +1,100 @@
+{
+  "name": "DailySalesReport",
+  "type": "object",
+  "properties": {
+    "date_key": {
+      "type": "string",
+      "description": "Asia/Brunei calendar day (YYYY-MM-DD) this sale was reported. The tally, duplicate check and WhatsApp report are all scoped to this key."
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "inbound",
+        "outbound",
+        "online"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple"
+      ],
+      "default": "outbound",
+      "description": "Where the sale came from: inbound = Inbound, outbound = Outbound, online = Online Order."
+    },
+    "agent": {
+      "type": "string",
+      "description": "Short agent name the sale belongs to, one of the fourteen team names."
+    },
+    "product": {
+      "type": "string",
+      "enum": [
+        "easi",
+        "mobi",
+        "infinity",
+        "freedom",
+        "other"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "purple",
+        "yellow",
+        "gray"
+      ],
+      "description": "Product family chosen in the form. other = the plan name was typed manually."
+    },
+    "plan_label": {
+      "type": "string",
+      "description": "Final plan label written into the WhatsApp report, e.g. Easi, Mobi 30, E-Mobi Duo, Infinity 38."
+    },
+    "plan_detail": {
+      "type": "string",
+      "description": "Raw plan choice from the plan dropdown, kept so the edit dialog can restore the selection. Empty for Easi and for a manually typed plan."
+    },
+    "custom_plan": {
+      "type": "string",
+      "description": "Manually typed plan name, kept only when Other (Type manually) was chosen at the product or the plan level."
+    },
+    "mobi_type": {
+      "type": "string",
+      "enum": [
+        "new",
+        "easi"
+      ],
+      "enumColors": [
+        "gray",
+        "purple"
+      ],
+      "default": "new",
+      "description": "Mobi only: new = plain plan label, easi = Easi to Mobi migration, so the label is prefixed with E-."
+    },
+    "note": {
+      "type": "string",
+      "description": "Optional custom note, offered on an Easi sale."
+    },
+    "msisdns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The seven-digit numbers in this bundle, in entry order. A Mobi Duo bundle holds up to two; an Infinity sale may hold none."
+    },
+    "reported_by_name": {
+      "type": "string",
+      "description": "Display name of the member who reported the entry."
+    }
+  },
+  "required": [
+    "date_key",
+    "channel",
+    "agent",
+    "product",
+    "plan_label"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}
