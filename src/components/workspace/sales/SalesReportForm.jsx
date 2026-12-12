@@ -95,7 +95,10 @@ export default function SalesReportForm({
       return;
     }
 
-    const raw = duo ? [numbers[0], numbers[1]] : numbers;
+    // An Infinity sale carries no number at all, so nothing is read from the
+    // (hidden) MSISDN inputs and the record is saved with an empty list.
+    const raw =
+      product === "infinity" ? [] : duo ? [numbers[0], numbers[1]] : numbers;
     const cleaned = raw
       .map((value) => String(value ?? "").trim())
       .filter(Boolean);
@@ -225,7 +228,7 @@ export default function SalesReportForm({
         </WorkspaceField>
       )}
 
-      {duo ? (
+      {product === "infinity" ? null : duo ? (
         <div className="grid grid-cols-2 gap-2">
           <WorkspaceField label="MSISDN 1">
             <input
@@ -255,13 +258,7 @@ export default function SalesReportForm({
           {numbers.map((value, index) => (
             <div key={index} className="flex items-end gap-2">
               <div className="flex-1">
-                <WorkspaceField
-                  label={
-                    product === "infinity"
-                      ? `MSISDN ${index + 1} (Optional)`
-                      : `MSISDN ${index + 1}`
-                  }
-                >
+                <WorkspaceField label={`MSISDN ${index + 1}`}>
                   <input
                     type="text"
                     inputMode="numeric"

@@ -61,7 +61,14 @@ export default function DailySalesReport() {
     await load();
   };
 
-  // Both copy actions read the exact same report text.
+  // Scoped to today's Asia/Brunei date key, so no other day's report is ever
+  // touched by a clear.
+  const handleClearAll = async () => {
+    await base44.entities.DailySalesReport.deleteMany({ date_key: today });
+    toast.success("Today's reported sales cleared");
+    await load();
+  };
+
   const reportText = buildWhatsAppReport(entries, today);
 
   return (
@@ -93,7 +100,7 @@ export default function DailySalesReport() {
       <SalesEntryList
         entries={entries}
         loading={loading}
-        text={reportText}
+        onClearAll={handleClearAll}
         onEdit={setEditing}
         onDelete={handleDelete}
       />
