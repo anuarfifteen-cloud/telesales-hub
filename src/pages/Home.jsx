@@ -76,7 +76,8 @@ function formatCountdownHM(ms) {
 export default function Home() {
   const [user, setUser] = useState(null);
   const [selectedDate, setSelectedDate] = useState(null);
-  const [activeTab, setActiveTab] = useState("booking");
+  // The app opens on Workspace, which lands straight on the Sales Report.
+  const [activeTab, setActiveTab] = useState("workspace");
   // Bumped when a new-challenge alert is tapped: Tokens opens Blackjack 21 and
   // the game opens its 1V1 board.
   const [oneVOneRequest, setOneVOneRequest] = useState(0);
