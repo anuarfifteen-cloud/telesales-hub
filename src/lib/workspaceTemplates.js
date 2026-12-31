@@ -356,11 +356,23 @@ export function buildCrmNote({
   ].join("\n");
 }
 
-/** Remark presets offered for a SIMPACK note; the first one is the default. */
-export const SIMPACK_REMARKS = [
-  "Register simcard from Google form due to failed registration thru MyDST / Mismatch.",
+/** Fixed lead-in printed before the chosen SIMPACK reason. */
+export const SIMPACK_REMARKS_PREFIX = "Register simcard from Google form due to";
+
+/** Reason presets offered for a SIMPACK note; the first one is the default. */
+export const SIMPACK_REASONS = [
+  "failed registration thru MyDST / Mismatch.",
   "Customer only provided Copy of Passport by the employee.",
+  "Customer is holding Military ID / Diplomat",
 ];
+
+/** Joins the fixed prefix and a reason into the one Remarks line. */
+export function simpackRemarksFor(reason) {
+  return `${SIMPACK_REMARKS_PREFIX} ${reason}`;
+}
+
+/** Every ready-made Remarks line, in dropdown order. */
+export const SIMPACK_REMARKS = SIMPACK_REASONS.map(simpackRemarksFor);
 
 /** Builds the short SIMPACK note: sold by, date and remark, one line each. */
 export function buildSimpackNote({ soldBy, date, remarks }) {

@@ -15,7 +15,9 @@ import {
   PORT_IN_TELCOS,
   REGISTRATION_TYPES,
   SALES_CHANNELS,
+  SIMPACK_REASONS,
   SIMPACK_REMARKS,
+  simpackRemarksFor,
   buildCrmNote,
   buildMobiBizNote,
   buildMobiDuoNote,
@@ -60,6 +62,9 @@ export default function CrmNoteBuilder() {
   const [duoPlanTier, setDuoPlanTier] = useState("");
   // SIMPACK carries its own three-line note, so it keeps its own fields.
   const [simpackSoldBy, setSimpackSoldBy] = useState("");
+  // The reason dropdown writes the full Remarks line; the field below it stays
+  // editable so an agent can tweak the wording before copying.
+  const [simpackReason, setSimpackReason] = useState(SIMPACK_REASONS[0]);
   const [simpackRemarks, setSimpackRemarks] = useState(SIMPACK_REMARKS[0]);
   const [simpackDate, setSimpackDate] = useState(() => todayInBrunei());
 
@@ -274,19 +279,19 @@ export default function CrmNoteBuilder() {
         {plan === "simpack" && (
           <div>
             <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
-              Remarks
+              Remarks · Register simcard from Google form due to
             </p>
             <select
-              value={SIMPACK_REMARKS.includes(simpackRemarks) ? simpackRemarks : ""}
-              onChange={(e) => setSimpackRemarks(e.target.value)}
+              value={simpackReason}
+              onChange={(e) => {
+                setSimpackReason(e.target.value);
+                setSimpackRemarks(simpackRemarksFor(e.target.value));
+              }}
               className={`${INPUT} text-xs`}
             >
-              {!SIMPACK_REMARKS.includes(simpackRemarks) && (
-                <option value="">CUSTOM REMARK</option>
-              )}
-              {SIMPACK_REMARKS.map((remark) => (
-                <option key={remark} value={remark}>
-                  {remark}
+              {SIMPACK_REASONS.map((reason) => (
+                <option key={reason} value={reason}>
+                  {reason}
                 </option>
               ))}
             </select>
