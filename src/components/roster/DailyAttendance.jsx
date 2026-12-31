@@ -16,7 +16,7 @@ const HEADER = "Daily Attendance to ✅ Check In, ⭕ Offday. Individual Update.
  * the active Brunei day's Roster; the tick belongs to the signed-in member only
  * and is saved the moment they copy, so a new day starts clean.
  */
-export default function DailyAttendance({ todayOnly = false }) {
+export default function DailyAttendance() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [todayKey, setTodayKey] = useState(() => todayInBrunei());
@@ -107,13 +107,8 @@ export default function DailyAttendance({ todayOnly = false }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-sm font-bold text-foreground">Daily Attendance</p>
-          <p className="mt-0.5 flex items-center gap-1.5 text-[10px] font-semibold text-muted-foreground">
+          <p className="mt-0.5 text-[10px] font-semibold text-muted-foreground">
             {formatReportDate(todayKey)}
-            {todayOnly && (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.08em] text-muted-foreground">
-                Today only
-              </span>
-            )}
           </p>
         </div>
         <button

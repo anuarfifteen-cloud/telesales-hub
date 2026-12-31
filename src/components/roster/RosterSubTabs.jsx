@@ -7,16 +7,14 @@ const TABS = [
 ];
 
 /**
- * The Roster tab's own sub-tabs. Attendance always covers today, so while the
- * member browses another day's shifts its pill carries a quiet "Today only"
- * badge instead of pretending to follow the arrows.
+ * The Roster tab's own sub-tabs. The labels never change: Attendance always
+ * covers today, whatever day the arrows are showing.
  */
-export default function RosterSubTabs({ section, onChange, todayOnly = false }) {
+export default function RosterSubTabs({ section, onChange }) {
   return (
     <div className="flex gap-2">
       {TABS.map(({ key, label, icon: Icon }) => {
         const isActive = section === key;
-        const showBadge = key === "attendance" && todayOnly;
         return (
           <button
             key={key}
@@ -29,17 +27,6 @@ export default function RosterSubTabs({ section, onChange, todayOnly = false }) 
           >
             <Icon size={13} strokeWidth={2.6} />
             {label}
-            {showBadge && (
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.08em] ${
-                  isActive
-                    ? "bg-primary-foreground/20 text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-                }`}
-              >
-                Today only
-              </span>
-            )}
           </button>
         );
       })}

@@ -541,11 +541,7 @@ export default function RosterView() {
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <div className="space-y-2 pb-28">
-        <RosterSubTabs
-          section={section}
-          onChange={setSection}
-          todayOnly={selectedDate !== today}
-        />
+        <RosterSubTabs section={section} onChange={setSection} />
 
         <RosterDateBar
           label={formatMediumDate(section === "attendance" ? today : selectedDate)}
@@ -567,7 +563,7 @@ export default function RosterView() {
         )}
 
         {section === "attendance" ? (
-          <DailyAttendance todayOnly />
+          <DailyAttendance />
         ) : (
           <>
             {isLoading ? (
