@@ -53,15 +53,13 @@ import InboxView from "@/components/inbox/InboxView";
 import OdometerNumber from "@/components/OdometerNumber";
 import TapVaultCard from "@/components/tokens/TapVaultCard";
 import { toast } from "sonner";
+import { TEAM_AGENTS } from "@/lib/teamAgents";
 
-const EMPLOYEES = [
-{ value: 1, label: "Aiman" }, { value: 2, label: "Adibah" },
-{ value: 3, label: "Anil" }, { value: 4, label: "Nurul" },
-{ value: 5, label: "Kash" }, { value: 6, label: "Salwa" },
-{ value: 7, label: "Husnina" }, { value: 8, label: "Anwar" },
-{ value: 9, label: "Sasha" }, { value: 10, label: "Aziemah" },
-{ value: 11, label: "Kamaliah" }, { value: 12, label: "Atiqah" },
-{ value: 13, label: "Halimatul" }, { value: 14, label: "Afiqah" }];
+// The hub's 1–14 order, shared with the Roster, CRM Notes and the Sales Report.
+const EMPLOYEES = TEAM_AGENTS.map(({ number, name }) => ({
+  value: number,
+  label: name,
+}));
 
 function formatCountdownHM(ms) {
   if (ms <= 0) return null;

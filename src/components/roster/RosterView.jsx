@@ -6,16 +6,14 @@ import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { Trash2, Plus, Pencil, Check, X, ChevronLeft, ChevronRight, GripVertical, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { TEAM_AGENTS } from "@/lib/teamAgents";
+import DailyAttendance from "./DailyAttendance";
 
-const EMPLOYEES = [
-  { value: 1, label: "Aiman" }, { value: 2, label: "Adibah" },
-  { value: 3, label: "Anil" }, { value: 4, label: "Nurul" },
-  { value: 5, label: "Kash" }, { value: 6, label: "Salwa" },
-  { value: 7, label: "Husnina" }, { value: 8, label: "Anwar" },
-  { value: 9, label: "Sasha" }, { value: 10, label: "Aziemah" },
-  { value: 11, label: "Kamaliah" }, { value: 12, label: "Atiqah" },
-  { value: 13, label: "Halimatul" }, { value: 14, label: "Afiqah" },
-];
+// The hub's 1–14 order, shared with CRM Notes and the Sales Report.
+const EMPLOYEES = TEAM_AGENTS.map(({ number, name }) => ({
+  value: number,
+  label: name,
+}));
 
 function nameToHue(name) {
   let hash = 0;
@@ -523,6 +521,7 @@ export default function RosterView({ isAdmin = false }) {
               color={{ bg: "bg-violet-50 dark:bg-violet-950/40", border: "border-violet-200 dark:border-violet-800", title: "text-violet-800 dark:text-violet-300", sub: "text-violet-500 dark:text-violet-600" }}
             />
             <OffDayCard entries={offEntries} isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate} />
+            <DailyAttendance />
           </>
         )}
 

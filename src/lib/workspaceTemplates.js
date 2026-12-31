@@ -1,21 +1,9 @@
 // Pure frontend text builders for the Workspace tab: no records, no integrations.
 
-export const CRM_AGENTS = [
-  "Salwa Binti Lamat",
-  "Muhd Nur Aiman Najib Bin Jalani",
-  "Nur Atiqah Binti Jeferidin",
-  "Anil Hakim Bin Nurul Arshil Azim",
-  "Nurul' Diana Binti Ya'akub",
-  "Nurul Aziemah@Azimah Binti Asmin",
-  "Nor Adibah Binti Haji Asli",
-  "Nurul Husnina Nadia Binti Johari",
-  "Nurul Kamaliah Binti Haji Salim",
-  "Mohammad Kashiran Bin Abdullah",
-  "Nur Halimatul Binti Haji Assim",
-  "Siti Nurusuhaddah Binti Haji Selamat",
-  "Siti Nurafiqah Bin Haji Hashim",
-  "Mohammad Anwaruddin Bin Embran",
-];
+import { TEAM_AGENT_FULL_NAMES } from "./teamAgents";
+
+// The team in the hub's own 1–14 order (Sasha, Kash, Adibah, … Atiqah).
+export const CRM_AGENTS = TEAM_AGENT_FULL_NAMES;
 
 /** Where the closed order came from — always the note's first line. */
 export const SALES_CHANNELS = [

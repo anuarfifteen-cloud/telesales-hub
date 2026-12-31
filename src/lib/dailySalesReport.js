@@ -1,6 +1,8 @@
 // Pure helpers for the Workspace Daily Sales Report: choices, labels,
 // validation, the day's plan tally and the WhatsApp report text.
 
+import { TEAM_AGENT_NAMES, findTeamAgent } from "./teamAgents";
+
 export const CHANNELS = [
   { key: "inbound", label: "Inbound" },
   { key: "outbound", label: "Outbound" },
@@ -13,22 +15,8 @@ export const CHANNEL_LABELS = {
   online: "Online Order",
 };
 
-export const SALES_AGENTS = [
-  "Halimatul",
-  "Afiqah",
-  "Nurul",
-  "Kash",
-  "Aziemah",
-  "Aiman",
-  "Adibah",
-  "Husnina",
-  "Anwar",
-  "Kamaliah",
-  "Anil",
-  "Salwa",
-  "Sasha",
-  "Atiqah",
-];
+// The team in the hub's own 1–14 order, shared with the Roster and CRM Notes.
+export const SALES_AGENTS = TEAM_AGENT_NAMES;
 
 /** The dropdown entry that reveals a free-text plan name. */
 export const OTHER_OPTION = "Other (Type manually)";
@@ -68,10 +56,7 @@ export function defaultPlanDetail(product) {
 
 /** Picks the team name that appears in the member's own name or email. */
 export function matchAgent(user) {
-  const haystack = `${user?.full_name || ""} ${user?.email || ""}`.toLowerCase();
-  if (!haystack.trim()) return "";
-  const longestFirst = [...SALES_AGENTS].sort((a, b) => b.length - a.length);
-  return longestFirst.find((name) => haystack.includes(name.toLowerCase())) || "";
+  return findTeamAgent(user)?.name || "";
 }
 
 /** Builds the final plan label exactly as the WhatsApp report writes it. */

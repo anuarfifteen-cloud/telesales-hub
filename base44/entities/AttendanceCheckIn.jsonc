@@ -1,0 +1,61 @@
+{
+  "name": "AttendanceCheckIn",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "The signed-in member this check-in belongs to. A member may only write their own row."
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Team nickname snapshot (e.g. Sasha) the tick was recorded under."
+    },
+    "date_key": {
+      "type": "string",
+      "description": "Asia/Brunei calendar day (YYYY-MM-DD) the check-in belongs to. One row per member per day, so the next day starts unticked."
+    },
+    "checked_in": {
+      "type": "boolean",
+      "default": true,
+      "description": "True once the member pressed Daily Attendance Copy and was ticked in for that day."
+    }
+  },
+  "required": [
+    "user_id",
+    "date_key"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "data.user_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
