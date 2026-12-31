@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, SlidersHorizontal } from "lucide-react";
+import { Check, Copy, Pencil, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -13,6 +13,20 @@ import AttendanceStatusEditor from "./AttendanceStatusEditor";
 const HEADER = "Daily Attendance to ✅ Check In, ⭕ Offday. Individual Update.";
 
 const MARKERS = { active: "", off: " ⭕️ Offday", pl: " ⭕️ PL" };
+
+// Hand-typed attendance text, kept on this device only and keyed by the Brunei
+// day (DD.MM.YYYY) it was written for, so it survives tab switches and reloads
+// within that day and a new day starts from the Roster again.
+const DRAFT_STORAGE_KEY = "ts-hub.attendance-drafts";
+
+function readDrafts() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 
 /**
  * The day's attendance list, in the hub's 1–14 order. Off Day and PL come from
@@ -32,6 +46,17 @@ export default function DailyAttendance() {
   const [overridesByDate, setOverridesByDate] = useState({});
   const [editorOpen, setEditorOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Free-form attendance text per Brunei day, plus whether the textarea is open.
+  const [drafts, setDrafts] = useState(readDrafts);
+  const [textEditing, setTextEditing] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts));
+    } catch {
+      // A full or blocked store never blocks the copy button.
+    }
+  }, [drafts]);
 
   // Brunei midnight can pass while the tab stays open: re-read the date and the
   // day's roster without a reload.
@@ -103,6 +128,25 @@ export default function DailyAttendance() {
   const buildText = (tick) =>
     [HEADER, dateKey, "", ...TEAM_AGENTS.map((agent) => lineFor(agent, tick))].join("\n");
 
+  // The auto-generated list for the day, and the hand-typed text that replaces
+  // it once the member edits it.
+  const autoText = buildText(checkedIn);
+  const draft = drafts[dateKey];
+  const hasDraft = typeof draft === "string" && draft.trim().length > 0;
+  const isCustom = hasDraft && draft !== autoText;
+
+  const updateDraft = (value) => setDrafts((prev) => ({ ...prev, [dateKey]: value }));
+
+  const resetText = () => {
+    setDrafts((prev) => {
+      const next = { ...prev };
+      delete next[dateKey];
+      return next;
+    });
+    setTextEditing(false);
+    toast.success("Attendance text reset to Roster");
+  };
+
   const writeClipboard = async (text) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -132,7 +176,8 @@ export default function DailyAttendance() {
         .catch(() => {});
     }
     setLocalTick({ date: todayKey, done: true });
-    await writeClipboard(buildText(true));
+    // A hand-typed draft is copied exactly as written; otherwise the generated list.
+    await writeClipboard(hasDraft ? draft : buildText(true));
     setCopied(true);
     toast.success("Daily attendance copied");
   };
@@ -170,9 +215,16 @@ export default function DailyAttendance() {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-bold text-foreground">Daily Attendance</p>
-          <p className="mt-0.5 text-[10px] font-semibold text-muted-foreground">{dateKey}</p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-muted-foreground">
+            {dateKey}
+            {isCustom && (
+              <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-[0.06em] text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                Custom edit
+              </span>
+            )}
+          </p>
         </div>
-        <div className="flex flex-shrink-0 items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           <button
             type="button"
             onClick={() => setEditorOpen((open) => !open)}
@@ -184,6 +236,25 @@ export default function DailyAttendance() {
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2.6} /> Edit Offday / PL
+          </button>
+          <button
+            type="button"
+            onClick={() => setTextEditing((open) => !open)}
+            aria-expanded={textEditing}
+            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] transition active:scale-[0.98] ${
+              textEditing
+                ? "border-primary bg-primary/10 text-primary"
+                : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            }`}
+          >
+            <Pencil className="h-3.5 w-3.5" strokeWidth={2.6} /> Edit
+          </button>
+          <button
+            type="button"
+            onClick={resetText}
+            className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] text-muted-foreground transition hover:bg-accent hover:text-accent-foreground active:scale-[0.98]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.6} /> Reset
           </button>
           <button
             type="button"
@@ -216,21 +287,34 @@ export default function DailyAttendance() {
 
       <p className="mt-2 text-[10px] font-semibold leading-snug text-muted-foreground">{HEADER}</p>
 
-      <div className="mt-2 rounded-lg border border-border/60 bg-muted/40 px-2.5 py-1">
-        {TEAM_AGENTS.map((agent) => {
-          const isMe = myAgent?.number === agent.number;
-          return (
-            <p
-              key={agent.number}
-              className={`border-b border-border/40 py-1 text-[11px] leading-tight last:border-b-0 ${
-                isMe ? "font-black text-primary" : "font-semibold text-foreground"
-              }`}
-            >
-              {lineFor(agent, checkedIn)}
-            </p>
-          );
-        })}
-      </div>
+      {textEditing ? (
+        <textarea
+          value={draft ?? autoText}
+          onChange={(event) => updateDraft(event.target.value)}
+          rows={14}
+          spellCheck={false}
+          aria-label="Editable daily attendance text"
+          className="mt-2 w-full resize-y rounded-lg border border-border bg-card px-2.5 py-2 font-mono text-[11px] leading-relaxed text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+        />
+      ) : (
+        <div className="mt-2 rounded-lg border border-border/60 bg-muted/40 px-2.5 py-1">
+          {(hasDraft ? draft.split("\n") : TEAM_AGENTS.map((agent) => lineFor(agent, checkedIn))).map(
+            (line, index) => {
+              const isMe = myAgent && line.startsWith(`${myAgent.name}`) && line.includes("✅");
+              return (
+                <p
+                  key={index}
+                  className={`whitespace-pre-wrap border-b border-border/40 py-1 text-[11px] leading-tight last:border-b-0 ${
+                    isMe ? "font-black text-primary" : "font-semibold text-foreground"
+                  }`}
+                >
+                  {line || "\u00A0"}
+                </p>
+              );
+            }
+          )}
+        </div>
+      )}
 
       {editorOpen && (
         <AttendanceStatusEditor
