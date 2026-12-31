@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { todayInBrunei } from "@/lib/slots";
@@ -17,6 +17,7 @@ import { TEAM_AGENTS } from "@/lib/teamAgents";
 import DailyAttendance from "./DailyAttendance";
 import RosterSubTabs from "./RosterSubTabs";
 import RosterDateBar from "./RosterDateBar";
+import RosterEditBar from "./RosterEditBar";
 
 // The hub's 1–14 order, shared with CRM Notes and the Sales Report.
 const EMPLOYEES = TEAM_AGENTS.map(({ number, name }) => ({
@@ -443,10 +444,20 @@ export default function RosterView() {
   const selectedDate = offsetDate(today, dayOffset);
   // Every member can edit the board, but only across yesterday, today and
   // tomorrow — the same window the server enforces on each write.
-  const canEdit = dayOffset >= -1 && dayOffset <= 1;
+  const canManage = dayOffset >= -1 && dayOffset <= 1;
+  // Nothing editable appears until the member confirms the edit popup.
+  const [editMode, setEditMode] = useState(false);
+  const canEdit = canManage && editMode;
   const [showQuickAssign, setShowQuickAssign] = useState(false);
   const [qaForm, setQaForm] = useState({ date: today, employee: "", shift: "", task: "", caption: "" });
   const [qaSaving, setQaSaving] = useState(false);
+
+  // Changing the day or leaving Shifts locks the board again, so an open edit
+  // session can never spill onto another date.
+  useEffect(() => {
+    setEditMode(false);
+    setShowQuickAssign(false);
+  }, [selectedDate, section]);
 
   const { data: entries = [], isLoading } = useQuery({
     queryKey: ["roster", selectedDate],
@@ -546,6 +557,15 @@ export default function RosterView() {
           onToday={() => setDayOffset(0)}
         />
 
+        {section === "shifts" && (
+          <RosterEditBar
+            canManage={canManage}
+            editMode={editMode}
+            onStart={() => setEditMode(true)}
+            onDone={() => setEditMode(false)}
+          />
+        )}
+
         {section === "attendance" ? (
           <DailyAttendance todayOnly />
         ) : (
@@ -574,7 +594,7 @@ export default function RosterView() {
           </>
         )}
 
-        {section === "shifts" && (
+        {section === "shifts" && canEdit && (
           <div className="fixed bottom-20 right-4 z-30">
             {showQuickAssign ? (
               <div className="bg-white rounded-2xl border border-border shadow-xl p-4 w-72 space-y-3">
