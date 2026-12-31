@@ -1,4 +1,5 @@
 import { base44 } from "@/api/base44Client";
+import { ADMIN_PIN, isAdminUnlocked } from "./adminPin";
 
 /**
  * Every roster write goes through the rosterEdit function, which re-checks the
@@ -7,7 +8,12 @@ import { base44 } from "@/api/base44Client";
  */
 async function run(payload) {
   try {
-    const res = await base44.functions.invoke("rosterEdit", payload);
+    // An unlocked admin dashboard sends its PIN, which lets the server accept a
+    // date outside the yesterday / today / tomorrow window.
+    const res = await base44.functions.invoke("rosterEdit", {
+      ...payload,
+      ...(isAdminUnlocked() ? { admin_pin: ADMIN_PIN } : {}),
+    });
     return res?.data ?? {};
   } catch (e) {
     throw new Error(e?.response?.data?.error || "That change could not be saved.");

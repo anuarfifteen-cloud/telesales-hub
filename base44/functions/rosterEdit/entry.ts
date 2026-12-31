@@ -7,6 +7,10 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
 const SHIFT_TYPES = ['AM', 'PM', 'Off'];
 
+// An unlocked admin dashboard sends this PIN, which lifts the date window so an
+// admin can schedule any day. Without it the three-day rule below still holds.
+const ADMIN_PIN = '030225';
+
 function bruneiDayKey(offsetDays) {
   const ms = Date.now() + 8 * 60 * 60 * 1000 + offsetDays * 24 * 60 * 60 * 1000;
   return new Date(ms).toISOString().slice(0, 10);
@@ -33,12 +37,14 @@ export default async function (req) {
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || '');
     const allowed = allowedDays();
+    const godMode = String(body.admin_pin || '') === ADMIN_PIN;
+    const canWrite = (date) => godMode || allowed.includes(date);
     const outside = () =>
       Response.json({ error: 'Only today, yesterday and tomorrow can be changed.' }, { status: 400 });
 
     if (action === 'create') {
       const date = dayOf(body.date);
-      if (!allowed.includes(date)) return outside();
+      if (!canWrite(date)) return outside();
 
       const shiftType = String(body.shift_type || '');
       if (!SHIFT_TYPES.includes(shiftType)) {
@@ -78,7 +84,7 @@ export default async function (req) {
         e.status === 404 ? null : Promise.reject(e)
       );
       if (!record) return Response.json({ error: 'Entry not found.' }, { status: 404 });
-      if (!allowed.includes(dayOf(record.date))) return outside();
+      if (!canWrite(dayOf(record.date))) return outside();
 
       const patch = {};
       if (body.employee_name !== undefined) {
@@ -102,7 +108,7 @@ export default async function (req) {
         e.status === 404 ? null : Promise.reject(e)
       );
       if (!record) return Response.json({ error: 'Entry not found.' }, { status: 404 });
-      if (!allowed.includes(dayOf(record.date))) return outside();
+      if (!canWrite(dayOf(record.date))) return outside();
 
       await base44.entities.RosterDatabase.delete(id);
       return Response.json({ deleted: id });
@@ -110,7 +116,7 @@ export default async function (req) {
 
     if (action === 'reorder') {
       const date = dayOf(body.date);
-      if (!allowed.includes(date)) return outside();
+      if (!canWrite(date)) return outside();
 
       const ids = Array.isArray(body.ids) ? body.ids.map((value) => String(value)).slice(0, 60) : [];
       if (!ids.length) return Response.json({ error: 'Nothing to reorder.' }, { status: 400 });

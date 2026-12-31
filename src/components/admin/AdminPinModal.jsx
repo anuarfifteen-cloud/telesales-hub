@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const CORRECT_PIN = "030225";
+import { ADMIN_PIN } from "@/lib/adminPin";
 
 export default function AdminPinModal({ onClose, onSuccess }) {
   const [pin, setPin] = useState("");
@@ -20,7 +19,7 @@ export default function AdminPinModal({ onClose, onSuccess }) {
   };
 
   const handleSubmit = () => {
-    if (pin === CORRECT_PIN) {
+    if (pin === ADMIN_PIN) {
       onSuccess();
     } else {
       setError(true);

@@ -37,6 +37,7 @@ import AnnouncementPanel from "@/components/announcements/AnnouncementPanel";
 import AnnouncementPopup from "@/components/announcements/AnnouncementPopup";
 import ChallengeAlertWatcher from "@/components/casino21/onevone/ChallengeAlertWatcher";
 import RosterView from "@/components/roster/RosterView";
+import { setAdminUnlocked } from "@/lib/adminPin";
 import { Button } from "@/components/ui/button";
 import FeatureUnlockModal from "@/components/FeatureUnlockModal";
 import DailySpinWheel from "@/components/booking/DailySpinWheel";
@@ -1035,7 +1036,7 @@ useEffect(() => {
         )}
 
         {/* ── ROSTER TAB ── */}
-        {activeTab === "roster" && <RosterView />}
+        {activeTab === "roster" && <RosterView isAdmin={isAdmin} />}
 
         {/* ── PROFILE TAB ── */}
         {activeTab === "profile" && (() => {
@@ -1102,7 +1103,7 @@ useEffect(() => {
                     <span className="text-sm font-bold">Admin Mode: ACTIVE</span>
                   </div>
                   <button
-                  onClick={() => {setIsAdminLoggedIn(false);setIsAdmin(false);}}
+                  onClick={() => {setIsAdminLoggedIn(false);setIsAdmin(false);setAdminUnlocked(false);}}
                   className="text-xs bg-white/20 hover:bg-white/30 px-3 py-1 rounded-lg transition-colors flex items-center gap-1">
                     <ArrowLeft className="w-3 h-3" /> Exit
                   </button>
@@ -1235,6 +1236,7 @@ useEffect(() => {
             setShowPinModal(false);
             setIsAdminLoggedIn(true);
             setIsAdmin(true);
+            setAdminUnlocked(true);
           }} 
         />
       )}

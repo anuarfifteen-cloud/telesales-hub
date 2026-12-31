@@ -1,9 +1,12 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarCheck } from "lucide-react";
 
 /**
  * The shared Roster date bar, shown under the Shifts / Attendance pills on both
  * sub-tabs: step the viewed day with the arrows, or jump straight back to today's
  * Brunei date. The Shifts view follows the chosen day; Attendance stays on today.
+ *
+ * The "Today" tag only appears while the shown day IS today's Brunei date, so a
+ * day that later becomes today starts carrying it on its own.
  */
 export default function RosterDateBar({ label, isToday, canPrev, canNext, onPrev, onNext, onToday }) {
   return (
@@ -22,17 +25,21 @@ export default function RosterDateBar({ label, isToday, canPrev, canNext, onPrev
         <span className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">
           {label}
         </span>
-        <button
-          type="button"
-          onClick={onToday}
-          className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.08em] transition ${
-            isToday
-              ? "bg-primary text-primary-foreground"
-              : "border border-border bg-secondary text-secondary-foreground hover:border-primary/50"
-          }`}
-        >
-          Today
-        </button>
+        {isToday ? (
+          <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.08em] text-primary-foreground">
+            Today
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={onToday}
+            aria-label="Jump to today"
+            title="Jump to today"
+            className="rounded-full border border-border bg-secondary p-1 text-secondary-foreground transition hover:border-primary/50"
+          >
+            <CalendarCheck className="h-3 w-3" />
+          </button>
+        )}
       </div>
 
       <button

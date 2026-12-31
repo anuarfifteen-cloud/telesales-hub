@@ -434,17 +434,24 @@ function offsetDate(dateStr, days) {
   return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
 }
 
-export default function RosterView() {
-  const today = todayInBrunei();
+export default function RosterView({ isAdmin = false }) {
+  // Brunei midnight can pass while the tab stays open, so the day the "Today"
+  // tag belongs to is re-read on a timer instead of only on a reload.
+  const [today, setToday] = useState(() => todayInBrunei());
+  useEffect(() => {
+    const id = setInterval(() => setToday(todayInBrunei()), 30000);
+    return () => clearInterval(id);
+  }, []);
   const queryClient = useQueryClient();
   // Roster opens on the shift board; attendance is one tap away and always
   // covers today, whatever day the arrows are showing.
   const [section, setSection] = useState("shifts");
   const [dayOffset, setDayOffset] = useState(0);
   const selectedDate = offsetDate(today, dayOffset);
-  // Every member can edit the board, but only across yesterday, today and
-  // tomorrow — the same window the server enforces on each write.
-  const canManage = dayOffset >= -1 && dayOffset <= 1;
+  // Every member can edit the board across yesterday, today and tomorrow — the
+  // same window the server enforces on each write. An admin dashboard unlock
+  // lifts that window, so any day can be scheduled.
+  const canManage = isAdmin || (dayOffset >= -1 && dayOffset <= 1);
   // Nothing editable appears until the member confirms the edit popup.
   const [editMode, setEditMode] = useState(false);
   const canEdit = canManage && editMode;
@@ -545,9 +552,9 @@ export default function RosterView() {
 
         <RosterDateBar
           label={formatMediumDate(section === "attendance" ? today : selectedDate)}
-          isToday={section === "attendance" || dayOffset === 0}
-          canPrev={section !== "attendance" && dayOffset > -1}
-          canNext={section !== "attendance" && dayOffset < 1}
+          isToday={section === "attendance" || selectedDate === today}
+          canPrev={section !== "attendance" && (isAdmin || dayOffset > -1)}
+          canNext={section !== "attendance" && (isAdmin || dayOffset < 1)}
           onPrev={() => setDayOffset(d => d - 1)}
           onNext={() => setDayOffset(d => d + 1)}
           onToday={() => setDayOffset(0)}
@@ -599,7 +606,8 @@ export default function RosterView() {
                   <button onClick={() => setShowQuickAssign(false)} className="text-slate-400 hover:text-slate-600 text-lg leading-none">✕</button>
                 </div>
                 <input type="date" value={qaForm.date || selectedDate}
-                  min={shiftDateKey(today, -1)} max={shiftDateKey(today, 1)}
+                  min={isAdmin ? undefined : shiftDateKey(today, -1)}
+                  max={isAdmin ? undefined : shiftDateKey(today, 1)}
                   onChange={e => setQaForm(f => ({ ...f, date: e.target.value }))}
                   className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
                 <select value={qaForm.employee} onChange={e => setQaForm(f => ({ ...f, employee: e.target.value }))}
