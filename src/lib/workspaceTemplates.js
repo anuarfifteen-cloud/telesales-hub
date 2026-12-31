@@ -356,6 +356,21 @@ export function buildCrmNote({
   ].join("\n");
 }
 
+/** Remark presets offered for a SIMPACK note; the first one is the default. */
+export const SIMPACK_REMARKS = [
+  "Register simcard from Google form due to failed registration thru MyDST / Mismatch.",
+  "Customer only provided Copy of Passport by the employee.",
+];
+
+/** Builds the short SIMPACK note: sold by, date and remark, one line each. */
+export function buildSimpackNote({ soldBy, date, remarks }) {
+  return [
+    `Sold by : ${String(soldBy || "").trim()}`,
+    `Date : ${formatDotDate(date)}`,
+    `Remarks : ${String(remarks || "").trim()}`,
+  ].join("\n");
+}
+
 // `guideline` is the internal routing note shown above the preview only — it is
 // never written into the ticket body, so it can never be copied to the clipboard.
 export const BCAE_CATEGORIES = [

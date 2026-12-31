@@ -11,16 +11,18 @@ import {
   MOBI_DUO_MODES,
   MOBI_DUO_REGISTRATION_TYPE,
   MOBI_PLAN_TYPES,
-  POP_UP_CHANNEL,
   POP_UP_LOCATIONS,
   PORT_IN_TELCOS,
   REGISTRATION_TYPES,
   SALES_CHANNELS,
+  SIMPACK_REMARKS,
   buildCrmNote,
   buildMobiBizNote,
   buildMobiDuoNote,
+  buildSimpackNote,
 } from "@/lib/workspaceTemplates";
 import WorkspacePills from "./WorkspacePills";
+import SalesChannelCard from "./SalesChannelCard";
 import WorkspaceField from "./WorkspaceField";
 import DateDotInput from "./DateDotInput";
 import CopyButton from "./CopyButton";
@@ -31,6 +33,7 @@ const PLANS = [
   { key: "mobi", label: "MOBI" },
   { key: "freedom", label: "FREEDOM" },
   { key: "infinity", label: "INFINITY" },
+  { key: "simpack", label: "SIMPACK" },
 ];
 
 /** CRM Notes: plan picker, agent, date and a live, editable registration note. */
@@ -55,6 +58,21 @@ export default function CrmNoteBuilder() {
   const [duoMsisdn, setDuoMsisdn] = useState("");
   const [duoSubId, setDuoSubId] = useState("");
   const [duoPlanTier, setDuoPlanTier] = useState("");
+  // SIMPACK carries its own three-line note, so it keeps its own fields.
+  const [simpackSoldBy, setSimpackSoldBy] = useState("");
+  const [simpackRemarks, setSimpackRemarks] = useState(SIMPACK_REMARKS[0]);
+  const [simpackDate, setSimpackDate] = useState(() => todayInBrunei());
+
+  // The SIMPACK date follows the Brunei calendar: if the tab is left open past
+  // midnight, it rolls over to the new day on its own.
+  const [todayKey, setTodayKey] = useState(() => todayInBrunei());
+  useEffect(() => {
+    const id = setInterval(() => setTodayKey(todayInBrunei()), 30000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    setSimpackDate(todayKey);
+  }, [todayKey]);
 
   // A port in order is never an Easi migration, so its credit terms never apply.
   const isPortIn = registrationType === "port_in";
@@ -79,6 +97,8 @@ export default function CrmNoteBuilder() {
       })
     : isMobiBiz
     ? buildMobiBizNote({ cepLocation, cepPlace, mobiBizPlan, agent, date })
+    : plan === "simpack"
+    ? buildSimpackNote({ soldBy: simpackSoldBy, date: simpackDate, remarks: simpackRemarks })
     : buildCrmNote({
         plan,
         freedomPlanType,
@@ -118,74 +138,38 @@ export default function CrmNoteBuilder() {
         <WorkspacePills options={PLANS} value={plan} onChange={choosePlan} />
       </div>
 
-      <div className={CARD}>
-        <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
-          Sales Channel
-        </p>
-        <WorkspacePills
-          options={SALES_CHANNELS.map((channel) => ({ key: channel, label: channel }))}
-          value={salesChannel}
-          onChange={setSalesChannel}
-          // Stacked full-width on mobile, two even columns on desktop.
-          className="grid grid-cols-1 gap-1.5 sm:grid-cols-2"
+      {/* SIMPACK notes only carry a sold-by, a date and a remark. */}
+      {plan !== "simpack" && (
+        <SalesChannelCard
+          salesChannel={salesChannel}
+          onSalesChannelChange={setSalesChannel}
+          popUpLocation={popUpLocation}
+          onPopUpLocationChange={setPopUpLocation}
+          popUpCustom={popUpCustom}
+          onPopUpCustomChange={setPopUpCustom}
+          registrationOptions={registrationOptions}
+          registrationType={registrationType}
+          onRegistrationTypeChange={setRegistrationType}
+          isPortIn={isPortIn}
+          portInTelco={portInTelco}
+          onPortInTelcoChange={setPortInTelco}
         />
-
-        {salesChannel === POP_UP_CHANNEL && (
-          <div className="mt-3">
-            <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
-              Pop-Up Location
-            </p>
-            <select
-              value={popUpLocation}
-              onChange={(e) => setPopUpLocation(e.target.value)}
-              className={`${INPUT} text-xs`}
-            >
-              {POP_UP_LOCATIONS.map((place) => (
-                <option key={place} value={place}>
-                  {place}
-                </option>
-              ))}
-            </select>
-
-            {popUpLocation === POP_UP_LOCATIONS[4] && (
-              <input
-                type="text"
-                value={popUpCustom}
-                onChange={(e) => setPopUpCustom(e.target.value)}
-                placeholder="Type the pop-up location"
-                className={`${INPUT} mt-2 text-xs`}
-              />
-            )}
-          </div>
-        )}
-
-        <div className="mt-3 border-t border-border pt-3">
-          <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
-            Registration Type
-          </p>
-          <WorkspacePills
-            options={registrationOptions}
-            value={registrationType}
-            onChange={setRegistrationType}
-          />
-        </div>
-
-        {isPortIn && (
-          <div className="mt-3">
-            <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
-              Port In From
-            </p>
-            <WorkspacePills
-              options={PORT_IN_TELCOS.map((telco) => ({ key: telco, label: telco }))}
-              value={portInTelco}
-              onChange={setPortInTelco}
-            />
-          </div>
-        )}
-      </div>
+      )}
 
       <div className={`${CARD} flex flex-col gap-3`}>
         <div className="grid gap-3 sm:grid-cols-2">
+          {plan === "simpack" && (
+            <WorkspaceField label="Sold by">
+              <input
+                type="text"
+                value={simpackSoldBy}
+                onChange={(e) => setSimpackSoldBy(e.target.value)}
+                placeholder="e.g. agent name"
+                className={`${INPUT} text-xs`}
+              />
+            </WorkspaceField>
+          )}
+
           {plan === "mobi" && !isMobiBiz && !isMobiDuo && (
             <WorkspaceField label="Mobi Plan Type">
               <select
@@ -279,9 +263,42 @@ export default function CrmNoteBuilder() {
           )}
 
           <WorkspaceField label="Date">
-            <DateDotInput value={date} onChange={setDate} label="CRM Note Date" />
+            {plan === "simpack" ? (
+              <DateDotInput value={simpackDate} onChange={setSimpackDate} label="SIMPACK Date" />
+            ) : (
+              <DateDotInput value={date} onChange={setDate} label="CRM Note Date" />
+            )}
           </WorkspaceField>
         </div>
+
+        {plan === "simpack" && (
+          <div>
+            <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
+              Remarks
+            </p>
+            <select
+              value={SIMPACK_REMARKS.includes(simpackRemarks) ? simpackRemarks : ""}
+              onChange={(e) => setSimpackRemarks(e.target.value)}
+              className={`${INPUT} text-xs`}
+            >
+              {!SIMPACK_REMARKS.includes(simpackRemarks) && (
+                <option value="">CUSTOM REMARK</option>
+              )}
+              {SIMPACK_REMARKS.map((remark) => (
+                <option key={remark} value={remark}>
+                  {remark}
+                </option>
+              ))}
+            </select>
+            <textarea
+              value={simpackRemarks}
+              onChange={(e) => setSimpackRemarks(e.target.value)}
+              rows={3}
+              aria-label="SIMPACK remarks"
+              className={`${INPUT} mt-2 resize-y text-xs leading-relaxed`}
+            />
+          </div>
+        )}
 
         {isMobiDuo && (
           <div className="mobi-duo-panel flex flex-col gap-3 rounded-xl border border-border bg-secondary px-3 py-2.5">
@@ -337,20 +354,22 @@ export default function CrmNoteBuilder() {
           </div>
         )}
 
-        <WorkspaceField label="Telesales Agent">
-          <select
-            value={agent}
-            onChange={(e) => setAgent(e.target.value)}
-            className={`${INPUT} text-xs`}
-          >
-            <option value="">SELECT AGENT</option>
-            {CRM_AGENTS.map((name) => (
-              <option key={name} value={name}>
-                {name.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </WorkspaceField>
+        {plan !== "simpack" && (
+          <WorkspaceField label="Telesales Agent">
+            <select
+              value={agent}
+              onChange={(e) => setAgent(e.target.value)}
+              className={`${INPUT} text-xs`}
+            >
+              <option value="">SELECT AGENT</option>
+              {CRM_AGENTS.map((name) => (
+                <option key={name} value={name}>
+                  {name.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </WorkspaceField>
+        )}
 
         {plan === "mobi" && !isPortIn && !isMobiBiz && !isMobiDuo && (
           <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-secondary px-3 py-2.5">
