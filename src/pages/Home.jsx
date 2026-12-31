@@ -1035,7 +1035,7 @@ useEffect(() => {
         )}
 
         {/* ── ROSTER TAB ── */}
-        {activeTab === "roster" && <RosterView isAdmin={isAdmin} />}
+        {activeTab === "roster" && <RosterView />}
 
         {/* ── PROFILE TAB ── */}
         {activeTab === "profile" && (() => {

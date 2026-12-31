@@ -2,6 +2,13 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { todayInBrunei } from "@/lib/slots";
+import { shiftDateKey } from "@/lib/rosterStatus";
+import {
+  createRosterEntry,
+  deleteRosterEntry,
+  reorderRosterEntries,
+  updateRosterEntry,
+} from "@/lib/rosterEdit";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { Trash2, Plus, Pencil, Check, X, GripVertical, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +17,6 @@ import { TEAM_AGENTS } from "@/lib/teamAgents";
 import DailyAttendance from "./DailyAttendance";
 import RosterSubTabs from "./RosterSubTabs";
 import RosterDateBar from "./RosterDateBar";
-import RosterStatusEditor from "./RosterStatusEditor";
 
 // The hub's 1–14 order, shared with CRM Notes and the Sales Report.
 const EMPLOYEES = TEAM_AGENTS.map(({ number, name }) => ({
@@ -81,7 +87,7 @@ function formatMediumDate(dateStr) {
 }
 
 // Draft-mode TemplateRow: reports selection changes upward, no per-row save button
-function TemplateRow({ slotIndex, defaultTask, isAdmin, pendingEmp, onPendingChange }) {
+function TemplateRow({ slotIndex, defaultTask, canEdit, pendingEmp, onPendingChange }) {
   const [editingTask, setEditingTask] = useState(false);
   const [taskVal, setTaskVal] = useState(defaultTask);
   const badge = taskBadgeColor(taskVal);
@@ -112,12 +118,12 @@ function TemplateRow({ slotIndex, defaultTask, isAdmin, pendingEmp, onPendingCha
             <button onClick={() => setEditingTask(false)} className="text-blue-500"><Check className="w-3 h-3" /></button>
           </>
         ) : (
-          <span onClick={() => isAdmin && setEditingTask(true)}
-            className={`${badgeClass(badge)} ${isAdmin ? "cursor-pointer hover:opacity-80" : ""}`}>
+          <span onClick={() => canEdit && setEditingTask(true)}
+            className={`${badgeClass(badge)} ${canEdit ? "cursor-pointer hover:opacity-80" : ""}`}>
             {taskVal}
           </span>
         )}
-        {isAdmin && (
+        {canEdit && (
           <select
             value={pendingEmp || ""}
             onChange={e => onPendingChange(slotIndex, e.target.value, taskVal)}
@@ -132,7 +138,7 @@ function TemplateRow({ slotIndex, defaultTask, isAdmin, pendingEmp, onPendingCha
   );
 }
 
-function EntryRow({ entry, isAdmin, onDelete, onUpdate, dragHandleProps }) {
+function EntryRow({ entry, canEdit, onDelete, onUpdate, dragHandleProps }) {
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editTask, setEditTask] = useState("");
@@ -156,12 +162,21 @@ function EntryRow({ entry, isAdmin, onDelete, onUpdate, dragHandleProps }) {
 
   const saveEdit = async () => {
     setSaving(true);
-    await base44.entities.RosterDatabase.update(entry.id, {
-      employee_name: editName, daily_task: editTask, caption: editCaption,
-      abbreviation: editAbbreviation.trim() || undefined,
-    });
-    onUpdate(); setSaving(false); setEditing(false);
-    toast.success("Entry updated.");
+    try {
+      await updateRosterEntry(entry.id, {
+        employee_name: editName,
+        daily_task: editTask,
+        caption: editCaption,
+        abbreviation: editAbbreviation.trim(),
+      });
+      onUpdate();
+      setEditing(false);
+      toast.success("Entry updated.");
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (editing) {
@@ -189,7 +204,7 @@ function EntryRow({ entry, isAdmin, onDelete, onUpdate, dragHandleProps }) {
   return (
     <div className="flex items-center justify-between px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-700/60 border border-white dark:border-slate-600 shadow-sm gap-2">
       <div className="flex items-center gap-2 min-w-0">
-        {isAdmin && (
+        {canEdit && (
           <span {...dragHandleProps} className="text-slate-300 hover:text-slate-500 cursor-grab active:cursor-grabbing flex-shrink-0 touch-none">
             <GripVertical className="w-3.5 h-3.5" />
           </span>
@@ -206,7 +221,7 @@ function EntryRow({ entry, isAdmin, onDelete, onUpdate, dragHandleProps }) {
         ) : (
           <span className="text-[10px] italic text-slate-300">—</span>
         )}
-        {isAdmin && (
+        {canEdit && (
           <>
             <button onClick={startEdit} className="text-slate-300 hover:text-blue-500 transition-colors"><Pencil className="w-3 h-3" /></button>
             <button onClick={() => onDelete(entry.id)} className="text-slate-300 hover:text-red-500 transition-colors"><Trash2 className="w-3 h-3" /></button>
@@ -217,13 +232,13 @@ function EntryRow({ entry, isAdmin, onDelete, onUpdate, dragHandleProps }) {
   );
 }
 
-function DraggableShiftList({ entries, shiftKey, isAdmin, onDelete, onUpdate }) {
+function DraggableShiftList({ entries, shiftKey, canEdit, onDelete, onUpdate }) {
   return (
     <Droppable droppableId={shiftKey}>
       {(provided) => (
         <div ref={provided.innerRef} {...provided.droppableProps} className="space-y-1">
           {entries.map((entry, i) => (
-            <Draggable key={entry.id} draggableId={entry.id} index={i} isDragDisabled={!isAdmin}>
+            <Draggable key={entry.id} draggableId={entry.id} index={i} isDragDisabled={!canEdit}>
               {(prov, snapshot) => (
                 <div
                   ref={prov.innerRef}
@@ -232,7 +247,7 @@ function DraggableShiftList({ entries, shiftKey, isAdmin, onDelete, onUpdate }) 
                 >
                   <EntryRow
                     entry={entry}
-                    isAdmin={isAdmin}
+                    canEdit={canEdit}
                     onDelete={onDelete}
                     onUpdate={onUpdate}
                     dragHandleProps={prov.dragHandleProps}
@@ -248,7 +263,7 @@ function DraggableShiftList({ entries, shiftKey, isAdmin, onDelete, onUpdate }) 
   );
 }
 
-function ShiftCard({ emoji, title, subtitle, entries, slotCount, defaultTasks, shiftType, color, isAdmin, onDelete, onUpdate, selectedDate }) {
+function ShiftCard({ emoji, title, subtitle, entries, slotCount, defaultTasks, shiftType, color, canEdit, onDelete, onUpdate, selectedDate }) {
   // pendingAssignments: { [slotIndex]: { empValue: string, task: string } }
   const [pendingAssignments, setPendingAssignments] = useState({});
   const [saving, setSaving] = useState(false);
@@ -271,23 +286,27 @@ function ShiftCard({ emoji, title, subtitle, entries, slotCount, defaultTasks, s
       .sort(([a], [b]) => Number(a) - Number(b))
       .map(([, v]) => v);
 
-    // Base sort_order: after the last existing entry
-    const maxExistingSortOrder = entries.reduce((max, e) => Math.max(max, e.sort_order ?? 0), 0);
-
-    await Promise.all(
-      toSave.map(({ empValue, task }, idx) => {
-        const emp = EMPLOYEES.find(e => String(e.value) === empValue);
-        return base44.entities.RosterDatabase.create({
-          date: selectedDate, shift_type: shiftType,
-          employee_number: emp.value, employee_name: emp.label, daily_task: task,
-          sort_order: maxExistingSortOrder + (idx + 1) * 10,
-        });
-      })
-    );
-    setPendingAssignments({});
-    setSaving(false);
-    onUpdate();
-    toast.success("Shift schedule updated!");
+    try {
+      await Promise.all(
+        toSave.map(({ empValue, task }) => {
+          const emp = EMPLOYEES.find(e => String(e.value) === empValue);
+          return createRosterEntry({
+            date: selectedDate,
+            shift_type: shiftType,
+            employee_number: emp.value,
+            employee_name: emp.label,
+            daily_task: task,
+          });
+        })
+      );
+      setPendingAssignments({});
+      onUpdate();
+      toast.success("Shift schedule updated!");
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -298,19 +317,19 @@ function ShiftCard({ emoji, title, subtitle, entries, slotCount, defaultTasks, s
         <span className={`roster-shift-time text-[10px] ${color.sub}`}>· {subtitle}</span>
       </div>
       <div className="space-y-1">
-        <DraggableShiftList entries={entries} shiftKey={shiftType} isAdmin={isAdmin} onDelete={onDelete} onUpdate={onUpdate} />
+        <DraggableShiftList entries={entries} shiftKey={shiftType} canEdit={canEdit} onDelete={onDelete} onUpdate={onUpdate} />
         {Array.from({ length: emptyCount }, (_, i) => (
           <TemplateRow
             key={`tmpl-${shiftType}-${i}`}
             slotIndex={i}
             defaultTask={defaultTasks[entries.length + i] || ""}
-            isAdmin={isAdmin}
+            canEdit={canEdit}
             pendingEmp={pendingAssignments[i]?.empValue || ""}
             onPendingChange={handlePendingChange}
           />
         ))}
       </div>
-      {isAdmin && hasPending && (
+      {canEdit && hasPending && (
         <div className="mt-2">
           <Button
             size="sm"
@@ -327,7 +346,7 @@ function ShiftCard({ emoji, title, subtitle, entries, slotCount, defaultTasks, s
   );
 }
 
-function OffDayCard({ entries, isAdmin, onDelete, onUpdate, selectedDate }) {
+function OffDayCard({ entries, canEdit, onDelete, onUpdate, selectedDate }) {
   const [pendingAssignments, setPendingAssignments] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -348,22 +367,27 @@ function OffDayCard({ entries, isAdmin, onDelete, onUpdate, selectedDate }) {
       .sort(([a], [b]) => Number(a) - Number(b))
       .map(([, v]) => v);
 
-    const maxExistingSortOrder = entries.reduce((max, e) => Math.max(max, e.sort_order ?? 0), 0);
-
-    await Promise.all(
-      toSave.map(({ empValue, task }, idx) => {
-        const emp = EMPLOYEES.find(e => String(e.value) === empValue);
-        return base44.entities.RosterDatabase.create({
-          date: selectedDate, shift_type: "Off",
-          employee_number: emp.value, employee_name: emp.label, daily_task: task,
-          sort_order: maxExistingSortOrder + (idx + 1) * 10,
-        });
-      })
-    );
-    setPendingAssignments({});
-    setSaving(false);
-    onUpdate();
-    toast.success("Shift schedule updated!");
+    try {
+      await Promise.all(
+        toSave.map(({ empValue, task }) => {
+          const emp = EMPLOYEES.find(e => String(e.value) === empValue);
+          return createRosterEntry({
+            date: selectedDate,
+            shift_type: "Off",
+            employee_number: emp.value,
+            employee_name: emp.label,
+            daily_task: task,
+          });
+        })
+      );
+      setPendingAssignments({});
+      onUpdate();
+      toast.success("Shift schedule updated!");
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -374,19 +398,19 @@ function OffDayCard({ entries, isAdmin, onDelete, onUpdate, selectedDate }) {
         <span className="roster-shift-time text-[10px] text-slate-400 dark:text-slate-500">· Resting today</span>
       </div>
       <div className="space-y-1">
-        <DraggableShiftList entries={entries} shiftKey="Off" isAdmin={isAdmin} onDelete={onDelete} onUpdate={onUpdate} />
+        <DraggableShiftList entries={entries} shiftKey="Off" canEdit={canEdit} onDelete={onDelete} onUpdate={onUpdate} />
         {Array.from({ length: emptyCount }, (_, i) => (
           <TemplateRow
             key={`off-tmpl-${i}`}
             slotIndex={i}
             defaultTask={OFF_DEFAULTS[entries.length + i] || ""}
-            isAdmin={isAdmin}
+            canEdit={canEdit}
             pendingEmp={pendingAssignments[i]?.empValue || ""}
             onPendingChange={handlePendingChange}
           />
         ))}
       </div>
-      {isAdmin && hasPending && (
+      {canEdit && hasPending && (
         <div className="mt-2">
           <Button
             size="sm"
@@ -409,7 +433,7 @@ function offsetDate(dateStr, days) {
   return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
 }
 
-export default function RosterView({ isAdmin = false }) {
+export default function RosterView() {
   const today = todayInBrunei();
   const queryClient = useQueryClient();
   // Roster opens on the shift board; attendance is one tap away and always
@@ -417,6 +441,9 @@ export default function RosterView({ isAdmin = false }) {
   const [section, setSection] = useState("shifts");
   const [dayOffset, setDayOffset] = useState(0);
   const selectedDate = offsetDate(today, dayOffset);
+  // Every member can edit the board, but only across yesterday, today and
+  // tomorrow — the same window the server enforces on each write.
+  const canEdit = dayOffset >= -1 && dayOffset <= 1;
   const [showQuickAssign, setShowQuickAssign] = useState(false);
   const [qaForm, setQaForm] = useState({ date: today, employee: "", shift: "", task: "", caption: "" });
   const [qaSaving, setQaSaving] = useState(false);
@@ -453,18 +480,22 @@ export default function RosterView({ isAdmin = false }) {
     const [moved] = reordered.splice(source.index, 1);
     reordered.splice(destination.index, 0, moved);
 
-    await Promise.all(
-      reordered.map((entry, i) =>
-        base44.entities.RosterDatabase.update(entry.id, { sort_order: i * 10 })
-      )
-    );
-    queryClient.invalidateQueries({ queryKey: ["roster"] });
+    try {
+      await reorderRosterEntries(selectedDate, reordered.map(entry => entry.id));
+      queryClient.invalidateQueries({ queryKey: ["roster"] });
+    } catch (e) {
+      toast.error(e.message);
+    }
   };
 
   const handleDelete = async (id) => {
-    await base44.entities.RosterDatabase.delete(id);
-    queryClient.invalidateQueries({ queryKey: ["roster"] });
-    toast.success("Entry removed.");
+    try {
+      await deleteRosterEntry(id);
+      queryClient.invalidateQueries({ queryKey: ["roster"] });
+      toast.success("Entry removed.");
+    } catch (e) {
+      toast.error(e.message);
+    }
   };
 
   const handleUpdate = () => queryClient.invalidateQueries({ queryKey: ["roster"] });
@@ -476,16 +507,24 @@ export default function RosterView({ isAdmin = false }) {
     }
     setQaSaving(true);
     const emp = EMPLOYEES.find(e => String(e.value) === qaForm.employee);
-    await base44.entities.RosterDatabase.create({
-      date: qaForm.date, shift_type: qaForm.shift,
-      employee_number: emp.value, employee_name: emp.label,
-      daily_task: qaForm.task, caption: qaForm.caption,
-    });
-    queryClient.invalidateQueries({ queryKey: ["roster"] });
-    toast.success("Assignment saved!");
-    setQaForm({ date: today, employee: "", shift: "", task: "", caption: "" });
-    setShowQuickAssign(false);
-    setQaSaving(false);
+    try {
+      await createRosterEntry({
+        date: qaForm.date,
+        shift_type: qaForm.shift,
+        employee_number: emp.value,
+        employee_name: emp.label,
+        daily_task: qaForm.task,
+        caption: qaForm.caption,
+      });
+      queryClient.invalidateQueries({ queryKey: ["roster"] });
+      toast.success("Assignment saved!");
+      setQaForm({ date: today, employee: "", shift: "", task: "", caption: "" });
+      setShowQuickAssign(false);
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setQaSaving(false);
+    }
   };
 
   return (
@@ -501,17 +540,14 @@ export default function RosterView({ isAdmin = false }) {
           label={formatMediumDate(section === "attendance" ? today : selectedDate)}
           isToday={section === "attendance" || dayOffset === 0}
           canPrev={section !== "attendance" && dayOffset > -1}
-          canNext={section !== "attendance" && (isAdmin || dayOffset < 1)}
+          canNext={section !== "attendance" && dayOffset < 1}
           onPrev={() => setDayOffset(d => d - 1)}
           onNext={() => setDayOffset(d => d + 1)}
           onToday={() => setDayOffset(0)}
         />
 
         {section === "attendance" ? (
-          <div className="space-y-2">
-            <DailyAttendance />
-            <RosterStatusEditor today={today} />
-          </div>
+          <DailyAttendance todayOnly />
         ) : (
           <>
             {isLoading ? (
@@ -523,22 +559,22 @@ export default function RosterView({ isAdmin = false }) {
                 <ShiftCard
                   emoji="🌅" title="AM Shift" subtitle="9:00 AM – 6:00 PM"
                   entries={amEntries} slotCount={AM_SLOTS} defaultTasks={AM_DEFAULTS} shiftType="AM"
-                  isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate}
+                  canEdit={canEdit} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate}
                   color={{ bg: "bg-amber-50 dark:bg-amber-950/40", border: "border-amber-200 dark:border-amber-800", title: "text-amber-800 dark:text-amber-300", sub: "text-amber-500 dark:text-amber-600" }}
                 />
                 <ShiftCard
                   emoji="🌆" title="PM Shift" subtitle="1:00 PM – 9:00 PM"
                   entries={pmEntries} slotCount={PM_SLOTS} defaultTasks={PM_DEFAULTS} shiftType="PM"
-                  isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate}
+                  canEdit={canEdit} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate}
                   color={{ bg: "bg-violet-50 dark:bg-violet-950/40", border: "border-violet-200 dark:border-violet-800", title: "text-violet-800 dark:text-violet-300", sub: "text-violet-500 dark:text-violet-600" }}
                 />
-                <OffDayCard entries={offEntries} isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate} />
+                <OffDayCard entries={offEntries} canEdit={canEdit} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate} />
               </>
             )}
           </>
         )}
 
-        {isAdmin && section === "shifts" && (
+        {section === "shifts" && (
           <div className="fixed bottom-20 right-4 z-30">
             {showQuickAssign ? (
               <div className="bg-white rounded-2xl border border-border shadow-xl p-4 w-72 space-y-3">
@@ -546,7 +582,9 @@ export default function RosterView({ isAdmin = false }) {
                   <span className="text-sm font-bold text-slate-800">Quick Assign</span>
                   <button onClick={() => setShowQuickAssign(false)} className="text-slate-400 hover:text-slate-600 text-lg leading-none">✕</button>
                 </div>
-                <input type="date" value={qaForm.date || selectedDate} onChange={e => setQaForm(f => ({ ...f, date: e.target.value }))}
+                <input type="date" value={qaForm.date || selectedDate}
+                  min={shiftDateKey(today, -1)} max={shiftDateKey(today, 1)}
+                  onChange={e => setQaForm(f => ({ ...f, date: e.target.value }))}
                   className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
                 <select value={qaForm.employee} onChange={e => setQaForm(f => ({ ...f, employee: e.target.value }))}
                   className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-400">
