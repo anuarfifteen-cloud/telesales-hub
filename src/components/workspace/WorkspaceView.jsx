@@ -20,7 +20,7 @@ export default function WorkspaceView() {
   const [tab, setTab] = useState("sales");
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 pb-28">
       <div className="sticky top-14 z-20 -mx-4 -mt-3 border-b border-border bg-card/95 px-4 pb-2.5 pt-3 backdrop-blur-md">
         <div className="flex gap-2">
           {TABS.map(({ key, label, icon: Icon }) => {

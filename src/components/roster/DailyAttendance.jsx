@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Pencil, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Check, Copy, Pencil, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -8,7 +8,6 @@ import { todayInBrunei } from "@/lib/slots";
 import { formatReportDate } from "@/lib/dailySalesReport";
 import { TEAM_AGENTS, agentForRosterName, findTeamAgent } from "@/lib/teamAgents";
 import { isPaidLeave } from "@/lib/rosterStatus";
-import AttendanceStatusEditor from "./AttendanceStatusEditor";
 
 const HEADER = "Daily Attendance to ✅ Check In, ⭕ Offday. Individual Update.";
 
@@ -30,9 +29,8 @@ function readDrafts() {
 
 /**
  * The day's attendance list, in the hub's 1–14 order. Off Day and PL come from
- * the active Brunei day's Roster, unless a manual override was set for that day;
- * the tick belongs to the signed-in member only and is saved the moment they
- * copy, so a new day starts clean.
+ * the active Brunei day's Roster; the tick belongs to the signed-in member only
+ * and is saved the moment they copy, so a new day starts clean.
  */
 export default function DailyAttendance() {
   const { user } = useAuth();
@@ -41,10 +39,6 @@ export default function DailyAttendance() {
   // The day this device ticked itself in, so a rollover clears the tick even
   // before the new day's records are read.
   const [localTick, setLocalTick] = useState({ date: "", done: false });
-  // Manual Offday / PL corrections, keyed by the Brunei day (DD.MM.YYYY) they
-  // were made on, so a new day falls straight back to the Roster.
-  const [overridesByDate, setOverridesByDate] = useState({});
-  const [editorOpen, setEditorOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   // Free-form attendance text per Brunei day, plus whether the textarea is open.
   const [drafts, setDrafts] = useState(readDrafts);
@@ -82,7 +76,6 @@ export default function DailyAttendance() {
   });
 
   const dateKey = formatReportDate(todayKey);
-  const overrides = overridesByDate[dateKey] || {};
 
   const myAgent = findTeamAgent(user);
   const saved = checkIns.some((record) => record.user_id === user?.id);
@@ -101,15 +94,15 @@ export default function DailyAttendance() {
     return "active";
   };
 
-  const statusOf = (agent) => overrides[agent.number] || rosterStatus(agent);
+  const statusOf = (agent) => rosterStatus(agent);
 
   const statuses = useMemo(() => {
     const next = {};
     TEAM_AGENTS.forEach((agent) => {
-      next[agent.number] = overrides[agent.number] || rosterStatus(agent);
+      next[agent.number] = rosterStatus(agent);
     });
     return next;
-  }, [roster, overrides]);
+  }, [roster]);
 
   const counts = useMemo(() => {
     const values = Object.values(statuses);
@@ -182,21 +175,6 @@ export default function DailyAttendance() {
     toast.success("Daily attendance copied");
   };
 
-  const setOverride = (number, status) => {
-    setOverridesByDate((prev) => ({
-      ...prev,
-      [dateKey]: { ...(prev[dateKey] || {}), [number]: status },
-    }));
-  };
-
-  const resetOverrides = () => {
-    setOverridesByDate((prev) => {
-      const next = { ...prev };
-      delete next[dateKey];
-      return next;
-    });
-  };
-
   const pills = [
     { label: "Working", value: counts.working, tone: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" },
     { label: "PL", value: counts.pl, tone: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300" },
@@ -225,18 +203,6 @@ export default function DailyAttendance() {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
-          <button
-            type="button"
-            onClick={() => setEditorOpen((open) => !open)}
-            aria-expanded={editorOpen}
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-2 text-[10px] font-black uppercase tracking-[0.08em] transition active:scale-[0.98] ${
-              editorOpen
-                ? "border-primary bg-primary/10 text-primary"
-                : "border-border bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-            }`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2.6} /> Edit Offday / PL
-          </button>
           <button
             type="button"
             onClick={() => setTextEditing((open) => !open)}
@@ -314,15 +280,6 @@ export default function DailyAttendance() {
             }
           )}
         </div>
-      )}
-
-      {editorOpen && (
-        <AttendanceStatusEditor
-          dateKey={dateKey}
-          statuses={statuses}
-          onSelect={setOverride}
-          onReset={resetOverrides}
-        />
       )}
     </div>
   );

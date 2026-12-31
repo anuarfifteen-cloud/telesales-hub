@@ -16,7 +16,6 @@ import {
   REGISTRATION_TYPES,
   SALES_CHANNELS,
   SIMPACK_REASONS,
-  SIMPACK_REMARKS,
   simpackRemarksFor,
   buildCrmNote,
   buildMobiBizNote,
@@ -40,7 +39,7 @@ const PLANS = [
 
 /** CRM Notes: plan picker, agent, date and a live, editable registration note. */
 export default function CrmNoteBuilder() {
-  const [plan, setPlan] = useState("easi");
+  const [plan, setPlan] = useState("simpack");
   const [freedomPlanType, setFreedomPlanType] = useState(FREEDOM_PLAN_TYPES[0]);
   const [mobiPlanType, setMobiPlanType] = useState(MOBI_PLAN_TYPES[0]);
   const [infinityPlanType, setInfinityPlanType] = useState(INFINITY_PLAN_TYPES[0]);
@@ -65,7 +64,8 @@ export default function CrmNoteBuilder() {
   // The reason dropdown writes the full Remarks line; the field below it stays
   // editable so an agent can tweak the wording before copying.
   const [simpackReason, setSimpackReason] = useState(SIMPACK_REASONS[0]);
-  const [simpackRemarks, setSimpackRemarks] = useState(SIMPACK_REMARKS[0]);
+  // The dropdown is the only source of the Remarks line now.
+  const simpackRemarks = simpackRemarksFor(simpackReason);
   const [simpackDate, setSimpackDate] = useState(() => todayInBrunei());
 
   // The SIMPACK date follows the Brunei calendar: if the tab is left open past
@@ -169,7 +169,7 @@ export default function CrmNoteBuilder() {
                 type="text"
                 value={simpackSoldBy}
                 onChange={(e) => setSimpackSoldBy(e.target.value)}
-                placeholder="e.g. agent name"
+                placeholder="e.g. vendor name"
                 className={`${INPUT} text-xs`}
               />
             </WorkspaceField>
@@ -277,16 +277,10 @@ export default function CrmNoteBuilder() {
         </div>
 
         {plan === "simpack" && (
-          <div>
-            <p className="mb-2.5 text-[10px] font-black uppercase tracking-[0.16em] text-muted-foreground">
-              Remarks · Register simcard from Google form due to
-            </p>
+          <WorkspaceField label="Remarks · Register simcard from Google form due to">
             <select
               value={simpackReason}
-              onChange={(e) => {
-                setSimpackReason(e.target.value);
-                setSimpackRemarks(simpackRemarksFor(e.target.value));
-              }}
+              onChange={(e) => setSimpackReason(e.target.value)}
               className={`${INPUT} text-xs`}
             >
               {SIMPACK_REASONS.map((reason) => (
@@ -295,14 +289,7 @@ export default function CrmNoteBuilder() {
                 </option>
               ))}
             </select>
-            <textarea
-              value={simpackRemarks}
-              onChange={(e) => setSimpackRemarks(e.target.value)}
-              rows={3}
-              aria-label="SIMPACK remarks"
-              className={`${INPUT} mt-2 resize-y text-xs leading-relaxed`}
-            />
-          </div>
+          </WorkspaceField>
         )}
 
         {isMobiDuo && (
