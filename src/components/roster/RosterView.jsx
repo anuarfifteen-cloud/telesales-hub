@@ -80,6 +80,26 @@ const AM_SLOTS = 5;
 const PM_SLOTS = 5;
 const OFF_SLOTS = 4;
 
+// Saves the pending picks in the exact slot order they were chosen, then pins the
+// card's order so a refresh can never reshuffle it: the rows already on the card
+// keep their places and the new ones follow in the order they were assigned.
+async function saveAssignments({ date, shiftType, existing, toSave }) {
+  const createdIds = [];
+  for (const { empValue, task } of toSave) {
+    const emp = EMPLOYEES.find((e) => String(e.value) === empValue);
+    const res = await createRosterEntry({
+      date,
+      shift_type: shiftType,
+      employee_number: emp.value,
+      employee_name: emp.label,
+      daily_task: task,
+    });
+    if (res?.record?.id) createdIds.push(res.record.id);
+  }
+  if (!createdIds.length) return;
+  await reorderRosterEntries(date, [...existing.map((e) => e.id), ...createdIds]);
+}
+
 function formatMediumDate(dateStr) {
   const [y, m, d] = dateStr.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("en-US", {
@@ -288,18 +308,12 @@ function ShiftCard({ emoji, title, subtitle, entries, slotCount, defaultTasks, s
       .map(([, v]) => v);
 
     try {
-      await Promise.all(
-        toSave.map(({ empValue, task }) => {
-          const emp = EMPLOYEES.find(e => String(e.value) === empValue);
-          return createRosterEntry({
-            date: selectedDate,
-            shift_type: shiftType,
-            employee_number: emp.value,
-            employee_name: emp.label,
-            daily_task: task,
-          });
-        })
-      );
+      await saveAssignments({
+        date: selectedDate,
+        shiftType,
+        existing: entries,
+        toSave,
+      });
       setPendingAssignments({});
       onUpdate();
       toast.success("Shift schedule updated!");
@@ -369,18 +383,12 @@ function OffDayCard({ entries, canEdit, onDelete, onUpdate, selectedDate }) {
       .map(([, v]) => v);
 
     try {
-      await Promise.all(
-        toSave.map(({ empValue, task }) => {
-          const emp = EMPLOYEES.find(e => String(e.value) === empValue);
-          return createRosterEntry({
-            date: selectedDate,
-            shift_type: "Off",
-            employee_number: emp.value,
-            employee_name: emp.label,
-            daily_task: task,
-          });
-        })
-      );
+      await saveAssignments({
+        date: selectedDate,
+        shiftType: "Off",
+        existing: entries,
+        toSave,
+      });
       setPendingAssignments({});
       onUpdate();
       toast.success("Shift schedule updated!");
