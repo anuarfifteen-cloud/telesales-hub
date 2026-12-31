@@ -3,12 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { todayInBrunei } from "@/lib/slots";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { Trash2, Plus, Pencil, Check, X, ChevronLeft, ChevronRight, GripVertical, Save } from "lucide-react";
+import { Trash2, Plus, Pencil, Check, X, GripVertical, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { TEAM_AGENTS } from "@/lib/teamAgents";
 import DailyAttendance from "./DailyAttendance";
 import RosterSubTabs from "./RosterSubTabs";
+import RosterDateBar from "./RosterDateBar";
 
 // The hub's 1–14 order, shared with CRM Notes and the Sales Report.
 const EMPLOYEES = TEAM_AGENTS.map(({ number, name }) => ({
@@ -495,27 +496,20 @@ export default function RosterView({ isAdmin = false }) {
           todayOnly={selectedDate !== today}
         />
 
+        <RosterDateBar
+          label={formatMediumDate(selectedDate)}
+          isToday={dayOffset === 0}
+          canPrev={dayOffset > -1}
+          canNext={isAdmin || dayOffset < 1}
+          onPrev={() => setDayOffset(d => d - 1)}
+          onNext={() => setDayOffset(d => d + 1)}
+          onToday={() => setDayOffset(0)}
+        />
+
         {section === "attendance" ? (
           <DailyAttendance todayOnly={selectedDate !== today} />
         ) : (
           <>
-            <div className="flex items-center justify-between py-0.5">
-              {dayOffset > -1 ? (
-                <button onClick={() => setDayOffset(d => d - 1)} className="p-1 rounded-md text-slate-600 hover:bg-slate-100 transition-colors">
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-              ) : <div className="w-6" />}
-              <div className="text-center">
-                <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{formatMediumDate(selectedDate)}</span>
-                {dayOffset === 0 && <span className="ml-1.5 text-[10px] text-blue-500 font-semibold">Today</span>}
-              </div>
-              {(isAdmin || dayOffset < 1) ? (
-                <button onClick={() => setDayOffset(d => d + 1)} className="p-1 rounded-md text-slate-600 hover:bg-slate-100 transition-colors">
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              ) : <div className="w-6" />}
-            </div>
-
             {isLoading ? (
               <div className="space-y-2">
                 {[1, 2, 3].map(i => <div key={i} className="h-28 rounded-xl bg-muted animate-pulse" />)}
