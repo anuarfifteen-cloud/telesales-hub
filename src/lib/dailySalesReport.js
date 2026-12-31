@@ -1,7 +1,7 @@
 // Pure helpers for the Workspace Daily Sales Report: choices, labels,
 // validation, the day's plan tally and the WhatsApp report text.
 
-import { TEAM_AGENT_NAMES, findTeamAgent } from "./teamAgents";
+import { TEAM_AGENT_NAMES, findTeamAgent } from "@/lib/teamAgents";
 
 export const CHANNELS = [
   { key: "inbound", label: "Inbound" },

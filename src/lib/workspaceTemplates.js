@@ -1,6 +1,6 @@
 // Pure frontend text builders for the Workspace tab: no records, no integrations.
 
-import { TEAM_AGENT_FULL_NAMES } from "./teamAgents";
+import { TEAM_AGENT_FULL_NAMES } from "@/lib/teamAgents";
 
 // The team in the hub's own 1–14 order (Sasha, Kash, Adibah, … Atiqah).
 export const CRM_AGENTS = TEAM_AGENT_FULL_NAMES;
