@@ -15,9 +15,10 @@ const TABS = [
 
 /** Workspace tab: its own sub-tab header in place of the Tokens pills. */
 export default function WorkspaceView() {
-  // Workspace opens on the report the team files every day; the other sub-tabs
-  // stay one tap away.
-  const [tab, setTab] = useState("sales");
+  // Workspace opens straight into CRM Notes, which itself defaults to the
+  // SIMPACK plan. This view unmounts when another bottom tab is opened, so every
+  // visit starts here again; the other sub-tabs stay one tap away.
+  const [tab, setTab] = useState("crm");
 
   return (
     <div className="flex flex-col gap-3 pb-28">
