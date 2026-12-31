@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { TEAM_AGENTS } from "@/lib/teamAgents";
 import DailyAttendance from "./DailyAttendance";
+import RosterSubTabs from "./RosterSubTabs";
 
 // The hub's 1–14 order, shared with CRM Notes and the Sales Report.
 const EMPLOYEES = TEAM_AGENTS.map(({ number, name }) => ({
@@ -409,6 +410,9 @@ function offsetDate(dateStr, days) {
 export default function RosterView({ isAdmin = false }) {
   const today = todayInBrunei();
   const queryClient = useQueryClient();
+  // Roster opens on the shift board; attendance is one tap away and always
+  // covers today, whatever day the arrows are showing.
+  const [section, setSection] = useState("shifts");
   const [dayOffset, setDayOffset] = useState(0);
   const selectedDate = offsetDate(today, dayOffset);
   const [showQuickAssign, setShowQuickAssign] = useState(false);
@@ -485,47 +489,58 @@ export default function RosterView({ isAdmin = false }) {
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <div className="space-y-2 pb-28">
-        <div className="flex items-center justify-between py-0.5">
-          {dayOffset > -1 ? (
-            <button onClick={() => setDayOffset(d => d - 1)} className="p-1 rounded-md text-slate-600 hover:bg-slate-100 transition-colors">
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-          ) : <div className="w-6" />}
-          <div className="text-center">
-            <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{formatMediumDate(selectedDate)}</span>
-            {dayOffset === 0 && <span className="ml-1.5 text-[10px] text-blue-500 font-semibold">Today</span>}
-          </div>
-          {(isAdmin || dayOffset < 1) ? (
-            <button onClick={() => setDayOffset(d => d + 1)} className="p-1 rounded-md text-slate-600 hover:bg-slate-100 transition-colors">
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          ) : <div className="w-6" />}
-        </div>
+        <RosterSubTabs
+          section={section}
+          onChange={setSection}
+          todayOnly={selectedDate !== today}
+        />
 
-        {isLoading ? (
-          <div className="space-y-2">
-            {[1, 2, 3].map(i => <div key={i} className="h-28 rounded-xl bg-muted animate-pulse" />)}
-          </div>
+        {section === "attendance" ? (
+          <DailyAttendance todayOnly={selectedDate !== today} />
         ) : (
           <>
-            <ShiftCard
-              emoji="🌅" title="AM Shift" subtitle="9:00 AM – 6:00 PM"
-              entries={amEntries} slotCount={AM_SLOTS} defaultTasks={AM_DEFAULTS} shiftType="AM"
-              isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate}
-              color={{ bg: "bg-amber-50 dark:bg-amber-950/40", border: "border-amber-200 dark:border-amber-800", title: "text-amber-800 dark:text-amber-300", sub: "text-amber-500 dark:text-amber-600" }}
-            />
-            <ShiftCard
-              emoji="🌆" title="PM Shift" subtitle="1:00 PM – 9:00 PM"
-              entries={pmEntries} slotCount={PM_SLOTS} defaultTasks={PM_DEFAULTS} shiftType="PM"
-              isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate}
-              color={{ bg: "bg-violet-50 dark:bg-violet-950/40", border: "border-violet-200 dark:border-violet-800", title: "text-violet-800 dark:text-violet-300", sub: "text-violet-500 dark:text-violet-600" }}
-            />
-            <OffDayCard entries={offEntries} isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate} />
-            <DailyAttendance />
+            <div className="flex items-center justify-between py-0.5">
+              {dayOffset > -1 ? (
+                <button onClick={() => setDayOffset(d => d - 1)} className="p-1 rounded-md text-slate-600 hover:bg-slate-100 transition-colors">
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+              ) : <div className="w-6" />}
+              <div className="text-center">
+                <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{formatMediumDate(selectedDate)}</span>
+                {dayOffset === 0 && <span className="ml-1.5 text-[10px] text-blue-500 font-semibold">Today</span>}
+              </div>
+              {(isAdmin || dayOffset < 1) ? (
+                <button onClick={() => setDayOffset(d => d + 1)} className="p-1 rounded-md text-slate-600 hover:bg-slate-100 transition-colors">
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              ) : <div className="w-6" />}
+            </div>
+
+            {isLoading ? (
+              <div className="space-y-2">
+                {[1, 2, 3].map(i => <div key={i} className="h-28 rounded-xl bg-muted animate-pulse" />)}
+              </div>
+            ) : (
+              <>
+                <ShiftCard
+                  emoji="🌅" title="AM Shift" subtitle="9:00 AM – 6:00 PM"
+                  entries={amEntries} slotCount={AM_SLOTS} defaultTasks={AM_DEFAULTS} shiftType="AM"
+                  isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate}
+                  color={{ bg: "bg-amber-50 dark:bg-amber-950/40", border: "border-amber-200 dark:border-amber-800", title: "text-amber-800 dark:text-amber-300", sub: "text-amber-500 dark:text-amber-600" }}
+                />
+                <ShiftCard
+                  emoji="🌆" title="PM Shift" subtitle="1:00 PM – 9:00 PM"
+                  entries={pmEntries} slotCount={PM_SLOTS} defaultTasks={PM_DEFAULTS} shiftType="PM"
+                  isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate}
+                  color={{ bg: "bg-violet-50 dark:bg-violet-950/40", border: "border-violet-200 dark:border-violet-800", title: "text-violet-800 dark:text-violet-300", sub: "text-violet-500 dark:text-violet-600" }}
+                />
+                <OffDayCard entries={offEntries} isAdmin={isAdmin} onDelete={handleDelete} onUpdate={handleUpdate} selectedDate={selectedDate} />
+              </>
+            )}
           </>
         )}
 
-        {isAdmin && (
+        {isAdmin && section === "shifts" && (
           <div className="fixed bottom-20 right-4 z-30">
             {showQuickAssign ? (
               <div className="bg-white rounded-2xl border border-border shadow-xl p-4 w-72 space-y-3">
