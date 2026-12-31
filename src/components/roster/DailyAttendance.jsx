@@ -7,9 +7,9 @@ import { useAuth } from "@/lib/AuthContext";
 import { todayInBrunei } from "@/lib/slots";
 import { formatReportDate } from "@/lib/dailySalesReport";
 import { TEAM_AGENTS, agentForRosterName, findTeamAgent } from "@/lib/teamAgents";
+import { isPaidLeave } from "@/lib/rosterStatus";
 
 const HEADER = "Daily Attendance to ✅ Check In, ⭕ Offday. Individual Update.";
-const PAID_LEAVE = /\bPL\b|paid leave/i;
 
 /**
  * The day's attendance list, in the hub's 1–14 order. Off Day and PL come from
@@ -51,8 +51,10 @@ export default function DailyAttendance({ todayOnly = false }) {
     const rows = roster.filter(
       (row) => agentForRosterName(row.employee_name)?.number === agent.number
     );
+    // Paid leave is read first, so a leave entry saved as an off day still
+    // shows as PL rather than Offday.
+    if (rows.some((row) => isPaidLeave(row.daily_task))) return " ⭕️ PL";
     if (rows.some((row) => row.shift_type === "Off")) return " ⭕️ Offday";
-    if (rows.some((row) => PAID_LEAVE.test(row.daily_task || ""))) return " ⭕️ PL";
     return "";
   };
 

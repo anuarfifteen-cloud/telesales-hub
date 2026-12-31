@@ -10,6 +10,7 @@ import { TEAM_AGENTS } from "@/lib/teamAgents";
 import DailyAttendance from "./DailyAttendance";
 import RosterSubTabs from "./RosterSubTabs";
 import RosterDateBar from "./RosterDateBar";
+import RosterStatusEditor from "./RosterStatusEditor";
 
 // The hub's 1–14 order, shared with CRM Notes and the Sales Report.
 const EMPLOYEES = TEAM_AGENTS.map(({ number, name }) => ({
@@ -497,17 +498,20 @@ export default function RosterView({ isAdmin = false }) {
         />
 
         <RosterDateBar
-          label={formatMediumDate(selectedDate)}
-          isToday={dayOffset === 0}
-          canPrev={dayOffset > -1}
-          canNext={isAdmin || dayOffset < 1}
+          label={formatMediumDate(section === "attendance" ? today : selectedDate)}
+          isToday={section === "attendance" || dayOffset === 0}
+          canPrev={section !== "attendance" && dayOffset > -1}
+          canNext={section !== "attendance" && (isAdmin || dayOffset < 1)}
           onPrev={() => setDayOffset(d => d - 1)}
           onNext={() => setDayOffset(d => d + 1)}
           onToday={() => setDayOffset(0)}
         />
 
         {section === "attendance" ? (
-          <DailyAttendance todayOnly={selectedDate !== today} />
+          <div className="space-y-2">
+            <DailyAttendance />
+            <RosterStatusEditor today={today} />
+          </div>
         ) : (
           <>
             {isLoading ? (
