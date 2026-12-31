@@ -131,7 +131,7 @@ function TemplateRow({ slotIndex, defaultTask, canEdit, pendingEmp, onPendingCha
             className="text-[10px] border border-slate-200 rounded px-1 py-0.5 bg-white dark:bg-slate-800 dark:border-slate-600 focus:outline-none"
           >
             <option value="">Assign…</option>
-            {EMPLOYEES.map(emp => <option key={emp.value} value={String(emp.value)}>{emp.label}</option>)}
+            {EMPLOYEES.map(emp => <option key={emp.value} value={String(emp.value)}>{emp.value}. {emp.label}</option>)}
           </select>
         )}
       </div>
